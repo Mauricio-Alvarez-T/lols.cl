@@ -542,3 +542,80 @@ describe('estructura (etapa A2)', () => {
 		expect(seccion.querySelectorAll('.ed-tira > li')).toHaveLength(0);
 	});
 });
+
+describe('textos del sitio (etapa B)', async () => {
+	const { aplicarTextos, marcasDe, partirResalte } = await import('../src/scripts/editor/textos');
+	const empresaJson = JSON.parse(readFileSync('src/content/sitio/empresa.json', 'utf8'));
+	const inicioJson = JSON.parse(readFileSync('src/content/sitio/inicio.json', 'utf8'));
+	const iniciar = { p: P, v: V, tipo: 'iniciar', modo: 'editar' };
+	const padre = {};
+
+	it('el puente edita textos solo si la Bóveda lo dice en iniciar (una Bóveda vieja no los ve)', () => {
+		const e = (data: unknown) => ({ data, origin: 'https://boveda.lols.cl', source: padre, ports: [new MessageChannel().port1] });
+		expect(aceptarIniciar(e(iniciar), padre, 'nuevo.lols.cl')?.textos).toBe(false);
+		expect(aceptarIniciar(e({ ...iniciar, textos: true }), padre, 'nuevo.lols.cl')?.textos).toBe(true);
+		expect(aceptarIniciar(e({ ...iniciar, textos: 'sí' }), padre, 'nuevo.lols.cl')?.textos).toBe(false);
+	});
+
+	it('mensaje `textos`: forma, claves y punteros', () => {
+		const t = { valores: empresaJson, max: { '/lema': 80 }, bloqueados: ['/rut'] };
+		expect(leerEntrante(sobre({ tipo: 'textos', documentos: { empresa: t } }))).toEqual({ tipo: 'textos', documentos: { empresa: t } });
+		expect(leerEntrante(sobre({ tipo: 'textos', documentos: { Empresa: t } }))).toBeNull();
+		expect(leerEntrante(sobre({ tipo: 'textos', documentos: { empresa: { ...t, valores: 'x' } } }))).toBeNull();
+		const filtrado = leerEntrante(sobre({ tipo: 'textos', documentos: { empresa: { ...t, max: { '/lema': 80, malo: 3, '/x': -1 }, bloqueados: ['/rut', '../x'] } } }));
+		expect(filtrado).toEqual({ tipo: 'textos', documentos: { empresa: { valores: empresaJson, max: { '/lema': 80 }, bloqueados: ['/rut'] } } });
+	});
+
+	it('portada: lema, ubicación, títulos y cifras en el lugar; el manifiesto rearma su parte verde', () => {
+		const doc = leer('index.html');
+		const inicio = structuredClone(inicioJson);
+		inicio.ubicacion = 'Región Metropolitana';
+		inicio.titulos.enObra = 'Obras en curso';
+		inicio.cifras[1] = { valor: 80, prefijo: '+', sufijo: '', etiqueta: 'obras entregadas' };
+		inicio.manifiesto[2] = { texto: 'Con 220 personas y equipos propios.', resalte: '220 personas' };
+		aplicarTextos(doc, { empresa: { ...empresaJson, lema: 'Construimos con usted' }, inicio });
+		expect(textos(marcasDe(doc, 'empresa', '/lema'))).toEqual(['Construimos con usted']);
+		expect(textos(marcasDe(doc, 'inicio', '/ubicacion'))).toEqual(['Región Metropolitana']);
+		expect(textos(marcasDe(doc, 'inicio', '/titulos/enObra'))).toEqual(['Obras en curso']);
+		expect(textos(marcasDe(doc, 'inicio', '/cifras/1/etiqueta'))).toEqual(['obras entregadas']);
+		const valor = marcasDe(doc, 'inicio', '/cifras/1/valor', 'data-ed-derivado')[0];
+		expect(valor.textContent).toBe('+80');
+		expect(valor.getAttribute('data-contar')).toBe('80');
+		expect(valor.previousElementSibling!.textContent).toBe('+80');
+		const linea = marcasDe(doc, 'inicio', '/manifiesto/2', 'data-ed-derivado')[0];
+		expect(linea.textContent).toBe('Con 220 personas y equipos propios.');
+		const verde = linea.querySelector('.resalte')!;
+		expect(verde.textContent).toBe('220 personas');
+		expect([...verde.attributes].some((a) => a.name.startsWith('data-astro-cid-'))).toBe(true);
+	});
+
+	it('contacto: el teléfono y el correo en todas sus apariciones; el horario de la bajada en minúscula', () => {
+		const doc = leer('contacto/index.html');
+		aplicarTextos(doc, { empresa: { ...empresaJson, telefono: '+56 9 1111 2222', horario: 'Lunes a sábado, de 9:00 a 13:00' } });
+		const tel = marcasDe(doc, 'empresa', '/telefono');
+		expect(tel.length).toBeGreaterThanOrEqual(2);
+		expect(new Set(textos(tel))).toEqual(new Set(['+56 9 1111 2222']));
+		expect(textos(marcasDe(doc, 'empresa', '/horario', 'data-ed-derivado'))).toEqual(['lunes a sábado, de 9:00 a 13:00']);
+	});
+
+	it('empresa: las directrices sin el punto (el punto verde lo pone la página); un texto vacío queda marcado', () => {
+		const doc = leer('empresa/index.html');
+		aplicarTextos(doc, { empresa: { ...empresaJson, directrices: 'Seguridad ante todo.', horario: '' } });
+		expect(textos(marcasDe(doc, 'empresa', '/directrices', 'data-ed-derivado'))).toEqual(['Seguridad ante todo']);
+		expect(marcasDe(doc, 'empresa', '/horario').every((e) => e.hasAttribute('data-ed-vacio'))).toBe(true);
+	});
+
+	it('el que se está escribiendo no se toca; un documento que no vino no se toca', () => {
+		const doc = leer('index.html');
+		const lema = marcasDe(doc, 'empresa', '/lema')[0];
+		aplicarTextos(doc, { empresa: { ...empresaJson, lema: 'Otro' } }, lema);
+		expect(lema.textContent).toBe(empresaJson.lema);
+		aplicarTextos(doc, { inicio: inicioJson });
+		expect(lema.textContent).toBe(empresaJson.lema);
+	});
+
+	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
+		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
+		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
+	});
+});
