@@ -52,6 +52,11 @@ jobs:
       - name: Pruebas
         run: npx vitest run
 
+      # Textos del sitio que edita la Bóveda (src/content/sitio): esquema, forma canónica y la copia
+      # JSON Schema que lee la Bóveda (src/esquemas/sitio.schema.json).
+      - name: Verificar contenido
+        run: node scripts/verificar-contenido.mjs
+
       # Commit de main que queda en línea: la Bóveda lo lee en /build.txt.
       - name: build.txt
         run: echo "$GITHUB_SHA" > dist/build.txt

@@ -14,7 +14,7 @@ import ObraPortada from '../components/ObraPortada.astro';
 <Base title="Empresa" description={`Quiénes somos: ${empresa.razonSocial}.`}>
 	<ObraPortada video={videos.empresa}>
 		<p class="etiqueta">Empresa</p>
-		<h1 class="display largo">{empresa.directrices.replace(/.$/, '')}<span class="punto">.</span></h1>
+		<h1 class="display largo"><span data-ed-doc="empresa" data-ed-derivado="/directrices">{empresa.directrices.replace(/\.$/, '')}</span><span class="punto">.</span></h1>
 		<p class="bajada">
 			{aniosTrayectoria} años de experiencia en el área de construcción,
 			con compromiso por las normas de seguridad y el respeto por el medio ambiente.

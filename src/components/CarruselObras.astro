@@ -56,10 +56,15 @@ interface Props {
 	enlace?: { href: string; texto: string };
 	nota?: string;
 	lista?: Regla; // regla de src/data/selecciones.ts que eligió las obras (data-ed-lista)
+	// Base de los ids internos cuando no hay `id` (si no, sale del título; un título editable no puede
+	// mover los ids de las fichas, que el editor y los enlaces #obra-… usan).
+	clave?: string;
+	// Puntero del título en el documento `inicio` (marca del editor visual, docs/editor-visual.md § 4bis).
+	edTitulo?: string;
 }
-const { obras, titulo, id, enlace, nota, lista } = Astro.props;
+const { obras, titulo, id, enlace, nota, lista, clave, edTitulo } = Astro.props;
 const esReferencial = (i: ObraCarrusel['imagen']): i is ImagenReferencial => 'origen' in i;
-const seccion = id ?? titulo.toLowerCase().replace(/[^a-z]+/g, '-');
+const seccion = id ?? clave ?? titulo.toLowerCase().replace(/[^a-z]+/g, '-');
 const idTitulo = `carrusel-${seccion}`;
 const idPanel = `ficha-${seccion}`;
 const idFicha = (o: ObraCarrusel, i: number) => `obra-${o.id ?? `${seccion}-${i + 1}`}`;
@@ -72,7 +77,7 @@ const conFicha = obras.every((o) => o.ficha);
 
 	<div class="contenedor interior">
 		<header class="encabezado-carrusel">
-			<h2 id={idTitulo}>{titulo}</h2>
+			<h2 id={idTitulo} data-ed-doc={edTitulo && 'inicio'} data-ed-campo={edTitulo}>{titulo}</h2>
 			{nota && <p class="nota">{nota}</p>}
 			{
 				enlace && (

@@ -29,7 +29,7 @@ const soloWa = empresa.telefono.soloWhatsapp;
 	<ObraPortada imagen={bandas.oficina} baja>
 		<p class="etiqueta">Contacto</p>
 		<h1 class="display largo">Estamos en Santiago</h1>
-		<p class="bajada">Oficina en {empresa.direccion.valor}. Atendemos de {horario}.</p>
+		<p class="bajada">Oficina en <span data-ed-doc="empresa" data-ed-campo="/direccion">{empresa.direccion.valor}</span>. Atendemos de <span data-ed-doc="empresa" data-ed-derivado="/horario">{horario}</span>.</p>
 		<p class="canales">
 			{empresa.whatsapp && <a class="boton" href={whatsappHref()} target="_blank" rel="noopener">Escribir por WhatsApp</a>}
 			{!soloWa && <a class="boton secundario" href={telefonoHref(empresa.telefono.valor)}>Llamar</a>}
@@ -43,14 +43,14 @@ const soloWa = empresa.telefono.soloWhatsapp;
 					<div>
 						<dt>WhatsApp</dt>
 						<dd>
-							<a href={whatsappHref()} target="_blank" rel="noopener">{empresa.telefono.valor}</a>
+							<a href={whatsappHref()} target="_blank" rel="noopener" data-ed-doc="empresa" data-ed-campo="/telefono">{empresa.telefono.valor}</a>
 							<span class="nota">Solo WhatsApp, no recibe llamadas</span>
 						</dd>
 					</div>
 				) : (
 					<div>
 						<dt>Teléfono</dt>
-						<dd><a href={telefonoHref(empresa.telefono.valor)}>{empresa.telefono.valor}</a></dd>
+						<dd><a href={telefonoHref(empresa.telefono.valor)} data-ed-doc="empresa" data-ed-campo="/telefono">{empresa.telefono.valor}</a></dd>
 					</div>
 				)}
 				{
@@ -63,19 +63,19 @@ const soloWa = empresa.telefono.soloWhatsapp;
 				}
 				<div>
 					<dt>Correo</dt>
-					<dd><a href={`mailto:${empresa.correo.valor}`}>{empresa.correo.valor}</a></dd>
+					<dd><a href={`mailto:${empresa.correo.valor}`} data-ed-doc="empresa" data-ed-campo="/correo">{empresa.correo.valor}</a></dd>
 				</div>
 				<div>
 					<dt>Horario</dt>
-					<dd>{empresa.horario}</dd>
+					<dd data-ed-doc="empresa" data-ed-campo="/horario">{empresa.horario}</dd>
 				</div>
 				<div>
 					<dt>Oficina</dt>
-					<dd>{empresa.direccion.valor}</dd>
+					<dd data-ed-doc="empresa" data-ed-campo="/direccion">{empresa.direccion.valor}</dd>
 				</div>
 				<div>
 					<dt>Razón social</dt>
-					<dd>{empresa.razonSocial} · RUT {empresa.rut}</dd>
+					<dd><span data-ed-doc="empresa" data-ed-campo="/razonSocial">{empresa.razonSocial}</span> · RUT <span data-ed-doc="empresa" data-ed-campo="/rut">{empresa.rut}</span></dd>
 				</div>
 			</dl>
 		</div>
