@@ -60,9 +60,49 @@ export const esquemaEmpresa = z
 
 export type Empresa = z.infer<typeof esquemaEmpresa>;
 
+// Línea del manifiesto: el texto completo y, dentro de él, la parte que va en verde. Si `resalte` no
+// aparece tal cual en `texto`, la línea sale sin verde (no es error: así se puede cambiar uno sin el otro).
+const lineaManifiesto = (n: number) =>
+	z
+		.strictObject({
+			texto: texto(90, `Línea ${n}`),
+			resalte: texto(40, `En verde (línea ${n})`, 'Una parte del texto de la línea, escrita igual.'),
+		})
+		.meta({ title: `Línea ${n} del manifiesto` });
+
+const MARCAS_CIFRA = ['', '+'] as const;
+const cifra = (n: number) =>
+	z
+		.strictObject({
+			valor: z.int().min(0).max(100000).meta({ title: `Número ${n}` }),
+			prefijo: z.enum(MARCAS_CIFRA).meta({ title: 'Signo antes', description: '«+» antes del número, o nada.' }),
+			sufijo: z.enum(MARCAS_CIFRA).meta({ title: 'Signo después', description: '«+» después del número, o nada.' }),
+			etiqueta: texto(60, `Texto bajo el número ${n}`),
+		})
+		.meta({ title: `Cifra ${n}` });
+
+export const esquemaInicio = z
+	.strictObject({
+		ubicacion: texto(40, 'Ubicación', 'Abajo del video de la portada, junto a «Ver proyectos».'),
+		manifiesto: z.tuple([lineaManifiesto(1), lineaManifiesto(2), lineaManifiesto(3)]).meta({ title: 'Qué hacemos (tres líneas grandes)' }),
+		cifras: z.tuple([cifra(1), cifra(2), cifra(3)]).meta({ title: 'Cifras (franja oscura)' }),
+		titulos: z
+			.strictObject({
+				enObra: texto(40, 'Título «En obra ahora»'),
+				confianza: texto(40, 'Título «Han confiado en nosotros»'),
+				proximos: texto(40, 'Título «Próximos proyectos»'),
+				servicios: texto(40, 'Título «Servicios»'),
+			})
+			.meta({ title: 'Títulos de las secciones' }),
+	})
+	.meta({ title: 'Portada' });
+
+export type Inicio = z.infer<typeof esquemaInicio>;
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
+	inicio: esquemaInicio,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

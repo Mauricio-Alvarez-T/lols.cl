@@ -113,6 +113,310 @@
       ],
       "additionalProperties": false,
       "title": "Datos de la empresa"
+    },
+    "inicio": {
+      "type": "object",
+      "properties": {
+        "ubicacion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Ubicación",
+          "description": "Abajo del video de la portada, junto a «Ver proyectos».",
+          "x-formato": "linea"
+        },
+        "manifiesto": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 90,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Línea 1",
+                  "x-formato": "linea"
+                },
+                "resalte": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "En verde (línea 1)",
+                  "description": "Una parte del texto de la línea, escrita igual.",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "texto",
+                "resalte"
+              ],
+              "additionalProperties": false,
+              "title": "Línea 1 del manifiesto"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 90,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Línea 2",
+                  "x-formato": "linea"
+                },
+                "resalte": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "En verde (línea 2)",
+                  "description": "Una parte del texto de la línea, escrita igual.",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "texto",
+                "resalte"
+              ],
+              "additionalProperties": false,
+              "title": "Línea 2 del manifiesto"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 90,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Línea 3",
+                  "x-formato": "linea"
+                },
+                "resalte": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "En verde (línea 3)",
+                  "description": "Una parte del texto de la línea, escrita igual.",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "texto",
+                "resalte"
+              ],
+              "additionalProperties": false,
+              "title": "Línea 3 del manifiesto"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3,
+          "title": "Qué hacemos (tres líneas grandes)"
+        },
+        "cifras": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "valor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000,
+                  "title": "Número 1"
+                },
+                "prefijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo antes",
+                  "description": "«+» antes del número, o nada."
+                },
+                "sufijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo después",
+                  "description": "«+» después del número, o nada."
+                },
+                "etiqueta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Texto bajo el número 1",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "valor",
+                "prefijo",
+                "sufijo",
+                "etiqueta"
+              ],
+              "additionalProperties": false,
+              "title": "Cifra 1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "valor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000,
+                  "title": "Número 2"
+                },
+                "prefijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo antes",
+                  "description": "«+» antes del número, o nada."
+                },
+                "sufijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo después",
+                  "description": "«+» después del número, o nada."
+                },
+                "etiqueta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Texto bajo el número 2",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "valor",
+                "prefijo",
+                "sufijo",
+                "etiqueta"
+              ],
+              "additionalProperties": false,
+              "title": "Cifra 2"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "valor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000,
+                  "title": "Número 3"
+                },
+                "prefijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo antes",
+                  "description": "«+» antes del número, o nada."
+                },
+                "sufijo": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "+"
+                  ],
+                  "title": "Signo después",
+                  "description": "«+» después del número, o nada."
+                },
+                "etiqueta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                  "title": "Texto bajo el número 3",
+                  "x-formato": "linea"
+                }
+              },
+              "required": [
+                "valor",
+                "prefijo",
+                "sufijo",
+                "etiqueta"
+              ],
+              "additionalProperties": false,
+              "title": "Cifra 3"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3,
+          "title": "Cifras (franja oscura)"
+        },
+        "titulos": {
+          "type": "object",
+          "properties": {
+            "enObra": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+              "title": "Título «En obra ahora»",
+              "x-formato": "linea"
+            },
+            "confianza": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+              "title": "Título «Han confiado en nosotros»",
+              "x-formato": "linea"
+            },
+            "proximos": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+              "title": "Título «Próximos proyectos»",
+              "x-formato": "linea"
+            },
+            "servicios": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+              "title": "Título «Servicios»",
+              "x-formato": "linea"
+            }
+          },
+          "required": [
+            "enObra",
+            "confianza",
+            "proximos",
+            "servicios"
+          ],
+          "additionalProperties": false,
+          "title": "Títulos de las secciones"
+        }
+      },
+      "required": [
+        "ubicacion",
+        "manifiesto",
+        "cifras",
+        "titulos"
+      ],
+      "additionalProperties": false,
+      "title": "Portada"
     }
   }
 }

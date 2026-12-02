@@ -20,7 +20,8 @@ import Base from '../layouts/Base.astro';
 import CarruselObras from '../components/CarruselObras.astro';
 import { deProyecto, deMuestra, deConfianza } from '../data/carrusel';
 import Contacto from '../components/Contacto.astro';
-import { empresa, fundacion, servicios } from '../data/empresa';
+import { empresa, servicios } from '../data/empresa';
+import { cargar, partirResalte } from '../data/sitio';
 import { proyectos, obrasConfianza } from '../data/proyectos';
 import { seleccionar } from '../data/selecciones';
 import MosaicoServicios from '../components/MosaicoServicios.astro';
@@ -30,20 +31,14 @@ import ObraPortada from '../components/ObraPortada.astro';
 // Listas de obras: reglas de src/data/selecciones.ts (marcas del editor visual en cada carrusel).
 const enObra = seleccionar('portada-en-obra', proyectos);
 const contratados = seleccionar('portada-proximos', proyectos);
-// Datos reales: años (fundación 1995), trabajadores (200, don Luis) y obras ejecutadas (70+,
-// Marcos, 08-10-2026). Sin m² construidos: no hay registro (don Luis). Al llegar a ellas cuentan
-// desde 0 (Marcos, 19-10-2026; script al final); el HTML ya trae el número final.
-// Años: «+30» fijo, con el + adelante (Marcos, 11-11-2026), en vez de los años exactos que se
-// calculaban solos (aniosTrayectoria daba 31).
-const cifras = [
-	{ etiqueta: `años de trayectoria, desde ${fundacion}`, valor: 30, prefijo: '+', sufijo: '' },
-	{ etiqueta: 'obras ejecutadas', valor: 70, prefijo: '', sufijo: '+' },
-	{ etiqueta: 'trabajadores', valor: 200, prefijo: '', sufijo: '' },
-];
-
-// "Construcción, montaje industrial y electricidad." con los servicios vigentes.
-const nombresServicios = servicios.map((s, i) => (i === 0 ? s.nombre : s.nombre.toLowerCase()));
-const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServicios.at(-1)}.`;
+// Textos de la portada: src/content/sitio/inicio.json, editable desde la Bóveda (docs/editor-visual.md § 4bis).
+// Cifras reales: años (fundación 1995; «+30» fijo, Marcos 11-11-2026), obras ejecutadas (70+, Marcos
+// 08-10-2026) y trabajadores (200, don Luis). Sin m² construidos: no hay registro (don Luis). Al llegar
+// a ellas cuentan desde 0 (Marcos, 19-10-2026; script al final); el HTML ya trae el número final.
+// El manifiesto son tres líneas con una parte en verde; antes salían de los servicios y la fundación.
+const inicio = cargar('inicio');
+const cifras = inicio.cifras;
+const manifiesto = inicio.manifiesto.map((l) => partirResalte(l.texto, l.resalte));
 
 ---
 
@@ -54,7 +49,7 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 			<h1 class="display titulo-portada"><span data-ed-doc="empresa" data-ed-campo="/lema">{empresa.lema}</span><span class="punto">.</span></h1>
 			<Fragment slot="pie">
 				<!-- Sin "Desde 1995": ya va junto al logo (Marcos, 20-10-2026). -->
-				<p class="etiqueta">Santiago, Chile</p>
+				<p class="etiqueta" data-ed-doc="inicio" data-ed-campo="/ubicacion">{inicio.ubicacion}</p>
 				<a href="/proyectos/" class="enlace-flecha">Ver proyectos</a>
 			</Fragment>
 		</ObraPortada>
@@ -62,22 +57,28 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 
 	<section class="manifiesto contenedor" aria-label="Qué hacemos">
 		<p class="manifiesto-texto">
-			<span class="linea"><span class="resalte">{nombresServicios[0]}</span>{queHacemos.slice(nombresServicios[0].length)}</span>
-			<span class="linea">Desde <span class="resalte">{fundacion}</span>, en Santiago.</span>
-			<span class="linea">Con 200 trabajadores y <span class="resalte">equipos propios</span>.</span>
+			{
+				manifiesto.map((l, i) => (
+					<span class="linea" data-ed-doc="inicio" data-ed-derivado={`/manifiesto/${i}`}>
+						{l.antes}
+						{l.resalte && <span class="resalte">{l.resalte}</span>}
+						{l.despues}
+					</span>
+				))
+			}
 		</p>
 	</section>
 
 	<section class="seccion oscura cifras-seccion" aria-label="LOLS en cifras">
 		<div class="contenedor cifras">
 			{
-				cifras.map((c) => (
+				cifras.map((c, i) => (
 					<div class="cifra">
 						<p class="numero">
 							<span class="sr-only">{c.prefijo}{c.valor}{c.sufijo}</span>
-							<span aria-hidden="true" data-contar={c.valor} data-prefijo={c.prefijo} data-sufijo={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</span>
+							<span aria-hidden="true" data-ed-doc="inicio" data-ed-derivado={`/cifras/${i}/valor`} data-contar={c.valor} data-prefijo={c.prefijo} data-sufijo={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</span>
 						</p>
-						<p class="cifra-texto">{c.etiqueta}</p>
+						<p class="cifra-texto" data-ed-doc="inicio" data-ed-campo={`/cifras/${i}/etiqueta`}>{c.etiqueta}</p>
 					</div>
 				))
 			}
@@ -85,7 +86,9 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 	</section>
 
 	<CarruselObras
-		titulo="En obra ahora"
+		titulo={inicio.titulos.enObra}
+		clave="en-obra-ahora"
+		edTitulo="/titulos/enObra"
 		enlace={{ href: '/proyectos/#en-construccion', texto: 'Todos los proyectos' }}
 		obras={enObra.length ? enObra.map(deProyecto) : obrasEnCurso.map(deMuestra)}
 		lista={enObra.length ? 'portada-en-obra' : undefined}
@@ -93,14 +96,15 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 
 	<!-- Don Luis (08-10-2026): sin logos ni nombres; la foto del edificio y su dirección. En el
 	     mismo carrusel que "En obra ahora" (Marcos, 20-10-2026: las fotos se ven mejor así). -->
-	<CarruselObras titulo="Han confiado en nosotros" id="han-confiado" obras={obrasConfianza.map(deConfianza)} />
+	<CarruselObras titulo={inicio.titulos.confianza} id="han-confiado" edTitulo="/titulos/confianza" obras={obrasConfianza.map(deConfianza)} />
 
 	<!-- Próximos proyectos (Marcos, 20-10-2026): las obras contratadas, en el mismo carrusel que
 	     las otras dos, con su render y su ficha. Reemplaza a la próxima obra en grande. -->
 	{
 		contratados.length > 0 && (
 			<CarruselObras
-				titulo="Próximos proyectos"
+				titulo={inicio.titulos.proximos}
+				edTitulo="/titulos/proximos"
 				id="proximos-proyectos"
 				enlace={{ href: '/proyectos/#contratados', texto: 'Todos los proyectos' }}
 				obras={contratados.map(deProyecto)}
@@ -112,7 +116,7 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 	<section class="seccion servicios-portada">
 		<div class="contenedor">
 			<div class="cabecera">
-				<h2>Servicios</h2>
+				<h2 data-ed-doc="inicio" data-ed-campo="/titulos/servicios">{inicio.titulos.servicios}</h2>
 				<a href="/servicios/" class="enlace-flecha">Todos los servicios</a>
 			</div>
 			<MosaicoServicios />

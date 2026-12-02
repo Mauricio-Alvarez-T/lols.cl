@@ -3,10 +3,18 @@
 // anterior sigue arriba, igual que con las obras. Los escribe la Bóveda (docs/editor-visual.md § Documentos).
 import { documentos, type ClaveDocumento } from '../esquemas/sitio';
 import empresaJson from '../content/sitio/empresa.json';
+import inicioJson from '../content/sitio/inicio.json';
 
 const crudos: Record<ClaveDocumento, unknown> = {
 	empresa: empresaJson,
+	inicio: inicioJson,
 };
+
+/** Parte una línea en lo de antes, lo resaltado y lo de después (sin resalte si no aparece tal cual). */
+export function partirResalte(texto: string, resalte: string) {
+	const i = texto.indexOf(resalte);
+	return i < 0 ? { antes: texto, resalte: '', despues: '' } : { antes: texto.slice(0, i), resalte, despues: texto.slice(i + resalte.length) };
+}
 
 export function cargar<K extends ClaveDocumento>(clave: K) {
 	const r = documentos[clave].safeParse(crudos[clave]);

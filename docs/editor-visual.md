@@ -214,18 +214,20 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
 Un elemento con `data-ed-doc` **no** está dentro de un `data-ed-item`: el puente de la versión 1 lo ignora (no es
 una obra), así que agregar marcas de documentos no cambia nada para una Bóveda que aún no los conoce. Si la marca
 cae sobre un `<span>` que ya existía, anidar uno nuevo adentro (`scripts/huella-dist.mjs` quita los `<span>` que
-solo llevan marcas).
+solo llevan marcas). Los títulos de `CarruselObras` se marcan con la prop `edTitulo`; como el título ya no es fijo,
+los ids internos salen de `id` o de `clave`, nunca del texto.
 
 | Documento | Campos | Dónde se ven |
 |---|---|---|
 | `empresa` | `razonSocial`, `rut`, `fundacion`, `direccion`, `telefono`, `soloWhatsapp`, `correo` (solo administrar); `lema`, `directrices`, `horario`, `mutual` | pie (todas las páginas), Contacto, portada (lema), Empresa (directrices), Trabaja con nosotros (correo) |
+| `inicio` | `ubicacion`; `manifiesto` (3 líneas: `texto` + `resalte`, la parte en verde; derivado); `cifras` (3: `valor` derivado, `prefijo`/`sufijo` «+» o nada, `etiqueta`); `titulos` (`enObra`, `confianza`, `proximos`, `servicios`) | portada |
 
 ## 5. Seguridad del puente
 - Se carga solo enmarcado y con `?editor`; los visitantes descargan una línea.
