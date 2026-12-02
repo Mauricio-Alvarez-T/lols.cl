@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "documentos": {
+    "empresa": {
+      "type": "object",
+      "properties": {
+        "razonSocial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Razón social",
+          "x-formato": "linea",
+          "x-permiso": "administrar"
+        },
+        "rut": {
+          "type": "string",
+          "pattern": "^\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dK]$",
+          "title": "RUT",
+          "description": "Con puntos y guion, por ejemplo 77.085.560-8.",
+          "x-formato": "linea",
+          "x-permiso": "administrar"
+        },
+        "fundacion": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100,
+          "title": "Año de fundación",
+          "x-permiso": "administrar"
+        },
+        "lema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Lema",
+          "description": "Va grande en la portada, con un punto verde al final (no lo escribas).",
+          "x-formato": "linea"
+        },
+        "directrices": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Directrices",
+          "description": "Título de la página Empresa. Termina en punto.",
+          "x-formato": "linea"
+        },
+        "direccion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Dirección de la oficina",
+          "description": "Calle y número, comuna. Sale en el pie, en Contacto y en el mapa.",
+          "x-formato": "linea",
+          "x-permiso": "administrar"
+        },
+        "telefono": {
+          "type": "string",
+          "pattern": "^\\+56 \\d(?: \\d{4}){2}$",
+          "title": "Teléfono",
+          "description": "Formato +56 9 1234 5678. Es también el número de WhatsApp.",
+          "x-formato": "linea",
+          "x-permiso": "administrar"
+        },
+        "soloWhatsapp": {
+          "type": "boolean",
+          "title": "Solo WhatsApp",
+          "description": "Si el número no recibe llamadas: el sitio no ofrece «Llamar».",
+          "x-permiso": "administrar"
+        },
+        "correo": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$",
+          "title": "Correo",
+          "description": "También recibe las postulaciones.",
+          "x-formato": "linea",
+          "x-permiso": "administrar"
+        },
+        "horario": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Horario de atención",
+          "description": "Por ejemplo «Lunes a viernes, de 9:00 a 17:00».",
+          "x-formato": "linea"
+        },
+        "mutual": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "title": "Mutualidad",
+          "description": "Hoy no se muestra en el sitio.",
+          "x-formato": "linea"
+        }
+      },
+      "required": [
+        "razonSocial",
+        "rut",
+        "fundacion",
+        "lema",
+        "directrices",
+        "direccion",
+        "telefono",
+        "soloWhatsapp",
+        "correo",
+        "horario",
+        "mutual"
+      ],
+      "additionalProperties": false,
+      "title": "Datos de la empresa"
+    }
+  }
+}

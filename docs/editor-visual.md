@@ -193,6 +193,40 @@ envía nada. Tocar una miniatura (sin arrastrar) envía `seleccion`. Todo esto e
 **Fotos de obras nuevas:** hasta que llegue un `foto`, la obra nueva muestra el recuadro «render/foto por recibir»
 del molde (`fotoPrincipal`). Un `foto` ya recibido se vuelve a poner en lo que se clone después (otra lista).
 
+## 4bis. Documentos (Etapa B: textos del sitio)
+
+Además de las obras, la Bóveda edita **documentos**: un JSON por clave en `src/content/sitio/<clave>.json`.
+
+- **Contrato:** `src/esquemas/sitio.ts` (un `z.strictObject` por documento). La Bóveda valida contra la copia
+  JSON Schema `src/esquemas/sitio.schema.json`; después de cambiar el esquema, regenerarla con
+  `node scripts/verificar-contenido.mjs --escribir` y commitear las dos cosas juntas.
+- **En el esquema:** `title` (etiqueta en el panel), `description` (ayuda), `x-formato: "linea"` (una línea, sin
+  espacios al borde: el JSON Schema no expresa el trim), `x-permiso: "administrar"` (solo quien tiene
+  `sitio_web.administrar` lo cambia: datos legales y de contacto).
+- **Carga:** `src/data/sitio.ts` (`cargar(clave)`) valida al construir; un JSON que no cumple hace fallar el build.
+  `src/data/empresa.ts` sigue exportando lo mismo de siempre, leído del documento.
+- **Forma canónica:** `JSON.stringify(x, null, 2) + "
+"`, LF. No editar estos JSON a mano: los escribe la Bóveda.
+  Si hay que cambiarlos a mano, la Bóveda lo detecta al publicar y pide «Resincronizar».
+- **Queda en el código:** navegación, pie, opciones de cotizar, íconos, `public/api/**`, `.htaccess`, scripts.
+
+Marcas (siempre emitidas, como las de obras):
+
+| Atributo | Valor |
+|---|---|
+| `data-ed-doc` | clave del documento (`empresa`) |
+| `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
+| `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
+
+Un elemento con `data-ed-doc` **no** está dentro de un `data-ed-item`: el puente de la versión 1 lo ignora (no es
+una obra), así que agregar marcas de documentos no cambia nada para una Bóveda que aún no los conoce. Si la marca
+cae sobre un `<span>` que ya existía, anidar uno nuevo adentro (`scripts/huella-dist.mjs` quita los `<span>` que
+solo llevan marcas).
+
+| Documento | Campos | Dónde se ven |
+|---|---|---|
+| `empresa` | `razonSocial`, `rut`, `fundacion`, `direccion`, `telefono`, `soloWhatsapp`, `correo` (solo administrar); `lema`, `directrices`, `horario`, `mutual` | pie (todas las páginas), Contacto, portada (lema), Empresa (directrices), Trabaja con nosotros (correo) |
+
 ## 5. Seguridad del puente
 - Se carga solo enmarcado y con `?editor`; los visitantes descargan una línea.
 - Texto siempre con `textContent`. Prohibidos en `src/scripts/editor/**`: `innerHTML`, `outerHTML`,
@@ -212,6 +246,8 @@ del molde (`fotoPrincipal`). Un `foto` ya recibido se vuelve a poner en lo que s
 
 - `scripts/verificar-editor.mjs` (deploy, después del build): cada obra real con su `data-ed-item` y su `/nombre`
   en `/proyectos/`, la página de moldes con cada vista y sin marcadores, y el puente sin las APIs prohibidas.
+- `scripts/verificar-contenido.mjs` (deploy): documentos de `src/content/sitio/` contra su esquema, en forma
+  canónica, y la copia `sitio.schema.json` al día.
 - `npx vitest run` (`tests/editor.test.ts`, deploy, después del build): aplica borradores al HTML de `dist/`
   (cambios, filas que aparecen desde el molde, filas que se ocultan, `incluir: false`; desde A2, obras nuevas,
   cambio de estado, orden, `~n1` → slug definitivo, cuentas, «+ Nueva obra» y arrastrar) y revisa el protocolo.

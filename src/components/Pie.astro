@@ -18,11 +18,11 @@ const anio = new Date().getFullYear();
 		<div>
 			<h2>Contacto</h2>
 			<address>
-				<p>{empresa.direccion.valor}</p>
+				<p data-ed-doc="empresa" data-ed-campo="/direccion">{empresa.direccion.valor}</p>
 				<details class="telefono">
 					<summary>
-						<span>{empresa.telefono.valor}</span>
-						{empresa.telefono.soloWhatsapp && <span class="solo">Solo WhatsApp</span>}
+						<span><span data-ed-doc="empresa" data-ed-campo="/telefono">{empresa.telefono.valor}</span></span>
+						{empresa.telefono.soloWhatsapp && <span class="solo" data-ed-doc="empresa" data-ed-derivado="/soloWhatsapp">Solo WhatsApp</span>}
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 					</summary>
 					{empresa.telefono.pendiente && <Pendiente texto={empresa.telefono.pendiente} />}
@@ -32,8 +32,8 @@ const anio = new Date().getFullYear();
 						<li><a href={contactoVcardHref()} download="LOLS Ingenieria.vcf">Guardar en mis contactos</a></li>
 					</ul>
 				</details>
-				<p><a href={`mailto:${empresa.correo.valor}`}>{empresa.correo.valor}</a></p>
-				<p>{empresa.horario}</p>
+				<p><a href={`mailto:${empresa.correo.valor}`} data-ed-doc="empresa" data-ed-campo="/correo">{empresa.correo.valor}</a></p>
+				<p data-ed-doc="empresa" data-ed-campo="/horario">{empresa.horario}</p>
 			</address>
 		</div>
 		<nav aria-label="Sitio">
@@ -51,8 +51,8 @@ const anio = new Date().getFullYear();
 	</div>
 
 	<div class="contenedor legal">
-		<p>© {anio} {empresa.razonSocial} · Desde {fundacion}</p>
-		<p>RUT {empresa.rut}</p>
+		<p>© {anio} <span data-ed-doc="empresa" data-ed-campo="/razonSocial">{empresa.razonSocial}</span> · Desde <span data-ed-doc="empresa" data-ed-derivado="/fundacion">{fundacion}</span></p>
+		<p>RUT <span data-ed-doc="empresa" data-ed-campo="/rut">{empresa.rut}</span></p>
 	</div>
 </footer>
 

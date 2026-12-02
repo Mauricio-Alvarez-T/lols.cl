@@ -1,36 +1,34 @@
-// Datos de la empresa. Fuente y estado de cada dato: docs/brief.md § 4.
-// Dirección, teléfono, WhatsApp, correo, RUT y razón social confirmados por Marcos (octubre de
-// 2026); horario y correos, respuestas de don Luis a las preguntas para la jefatura (08-10-2026).
+// Datos de la empresa. Los valores viven en src/content/sitio/empresa.json y se editan desde la
+// Bóveda (Etapa B del editor visual; esquema en src/esquemas/sitio.ts). Este archivo mantiene la
+// forma de siempre para el resto del sitio. Fuente de cada dato: docs/brief.md § 4.
+//   - Dirección, teléfono, correo, RUT y razón social: Marcos (octubre de 2026). Oficina en Rodolfo
+//     Philippi 36 desde el 19-10-2026; teléfono nuevo desde el 19-11-2026, solo WhatsApp.
+//   - Horario y correo (también recibe las postulaciones): don Luis, 08-10-2026.
+//   - Mutual: hoy no se muestra (Seguridad salió el 20-10-2026); queda para cuando se vuelva a pedir.
 import type { NombrePictograma } from './pictogramas';
+import { cargar } from './sitio';
+
+const doc = cargar('empresa');
 
 export const empresa = {
-	razonSocial: 'LOLS Empresa de Ingeniería Limitada',
-	rut: '77.085.560-8',
-	lema: 'Sus proyectos en las mejores manos',
-	directrices: 'Experiencia, seguridad y calidad son nuestras directrices.',
-	// Oficina (Marcos, 19-10-2026; antes El Mirador 150, Cerrillos), barrio Meiggs. Con el nombre
-	// completo de la calle desde el 11-11-2026 (Marcos); en avisos sale también «Rodulfo Phillippi».
-	direccion: { valor: 'Rodolfo Philippi 36, Santiago' },
-	// Teléfono nuevo (Marcos, 19-11-2026; del 11-11 al 19-11 hubo un relleno, y antes
-	// +56 652 710 609). Es SOLO WhatsApp: no recibe llamadas. Con `soloWhatsapp` el sitio no ofrece
-	// «Llamar» y lo dice junto al número. Mientras `pendiente` tenga texto, el pie muestra el
-	// marcador y el build de producción (lols.cl) falla.
-	telefono: { valor: '+56 9 3951 6639', soloWhatsapp: true, pendiente: null as string | null },
-	// También recibe las postulaciones (CV): don Luis, 08-10-2026.
-	correo: { valor: 'lols@lols.cl' },
-	horario: 'Lunes a viernes, de 9:00 a 17:00',
-	// Única mutualidad o registro (don Luis: "solo la mutual"). Hoy no se muestra: Seguridad se
-	// sacó el 20-10-2026; queda el dato para cuando se vuelva a pedir.
-	mutual: 'Mutual de Seguridad CChC',
-	// Número de WhatsApp comercial (formato 56XXXXXXXXX). Mientras sea null, los botones
-	// abren WhatsApp sin destinatario y el build de producción falla (marcador en BarraContacto).
-	// Es el mismo número del teléfono (19-11-2026).
-	whatsapp: '56939516639' as string | null,
+	razonSocial: doc.razonSocial,
+	rut: doc.rut,
+	lema: doc.lema,
+	directrices: doc.directrices,
+	direccion: { valor: doc.direccion },
+	// Con `soloWhatsapp` el sitio no ofrece «Llamar» y lo dice junto al número. Mientras `pendiente`
+	// tenga texto, el pie muestra el marcador y el build de producción (lols.cl) falla.
+	telefono: { valor: doc.telefono, soloWhatsapp: doc.soloWhatsapp, pendiente: null as string | null },
+	correo: { valor: doc.correo },
+	horario: doc.horario,
+	mutual: doc.mutual,
+	// Número de WhatsApp (formato 56XXXXXXXXX): el mismo del teléfono (19-11-2026), sin «+» ni espacios.
+	whatsapp: doc.telefono.replace(/\D/g, '') as string | null,
 };
 
 // Año de fundación (reunión con don Luis, 2026). Los años de trayectoria se calculan al
 // construir el sitio, así que se actualizan solos cada año con el siguiente deploy.
-export const fundacion = 1995;
+export const fundacion = doc.fundacion;
 export const aniosTrayectoria = new Date().getFullYear() - fundacion;
 
 // Equipamiento propio. Cuatro categorías salen del inventario de la Bóveda LOLS (categorías

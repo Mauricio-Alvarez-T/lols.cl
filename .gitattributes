@@ -1,3 +1,6 @@
 * text=auto
 # El cron del servidor ejecuta estos scripts: con CRLF falla el shebang (bad interpreter ^M).
 *.sh text eol=lf
+# Documentos y esquema que escribe o lee la Bóveda: siempre LF (su hash tiene que ser el del repo).
+src/content/sitio/*.json text eol=lf
+src/esquemas/sitio.schema.json text eol=lf

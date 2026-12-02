@@ -51,7 +51,7 @@ const queHacemos = `${nombresServicios.slice(0, -1).join(', ')} y ${nombresServi
 	<div class="portada-fija">
 		<ObraPortada video={videos.portada}>
 			<p class="rotulo-servicios">{servicios.map((s) => s.nombre).join(' · ')}</p>
-			<h1 class="display titulo-portada">{empresa.lema}<span class="punto">.</span></h1>
+			<h1 class="display titulo-portada"><span data-ed-doc="empresa" data-ed-campo="/lema">{empresa.lema}</span><span class="punto">.</span></h1>
 			<Fragment slot="pie">
 				<!-- Sin "Desde 1995": ya va junto al logo (Marcos, 20-10-2026). -->
 				<p class="etiqueta">Santiago, Chile</p>
