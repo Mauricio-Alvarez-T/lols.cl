@@ -38,8 +38,16 @@ export interface ObraBorrador {
 	json: ObraParcial;
 	meta: { incluir: boolean; nueva: boolean };
 }
+// Etapa B (textos del sitio, § 4bis): un documento del borrador con lo que el puente necesita para editarlo en el
+// lugar: sus valores, el largo máximo de cada campo de texto y los campos que esta persona no puede cambiar.
+export interface TextoBorrador {
+	valores: Record<string, unknown>;
+	max: Record<string, number>;
+	bloqueados: string[];
+}
 export type Entrante =
 	| { tipo: 'borrador'; obras: ObraBorrador[] }
+	| { tipo: 'textos'; documentos: Record<string, TextoBorrador> }
 	| { tipo: 'campo'; item: string; campo: string; valor: unknown }
 	| { tipo: 'modo'; modo: Modo }
 	| { tipo: 'mostrar'; item: string }
@@ -51,14 +59,17 @@ export interface ListaHola {
 	items: string[];
 }
 export type Saliente =
-	| { tipo: 'hola'; ruta: string; build: string | null; listas: ListaHola[]; limites: Record<string, number> }
+	| { tipo: 'hola'; ruta: string; build: string | null; listas: ListaHola[]; limites: Record<string, number>; textos: string[] }
 	| { tipo: 'seleccion'; item: string; campo: string | null }
 	| { tipo: 'cambio'; item: string; campo: string; valor: string | null }
 	| { tipo: 'navegar'; ruta: string }
 	| { tipo: 'atajo'; accion: 'deshacer' | 'rehacer' | 'guardar' }
 	// Etapa A2: la tarjeta «+ Nueva obra» de una lista, y soltar una obra arrastrada en su lista.
 	| { tipo: 'nueva'; lista: Regla }
-	| { tipo: 'mover'; lista: Regla; item: string; indice: number };
+	| { tipo: 'mover'; lista: Regla; item: string; indice: number }
+	// Etapa B: solo si la Bóveda dijo `textos: true` en `iniciar` (una Bóveda vieja no los entiende).
+	| { tipo: 'seleccionTexto'; doc: string; campo: string }
+	| { tipo: 'cambioTexto'; doc: string; campo: string; valor: string };
 
 export const sobre = <T extends object>(m: T) => ({ p: P, v: V, ...m });
 
@@ -136,6 +147,18 @@ function leerObra(x: unknown): ObraBorrador | null {
 	return { json: limpio, meta: { incluir: meta.incluir, nueva: meta.nueva } };
 }
 
+// Etapa B: clave de documento y puntero JSON de un campo («/cifras/0/etiqueta»).
+const CLAVE_DOC = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+export const esClaveDoc = (s: unknown): s is string => typeof s === 'string' && s.length <= 40 && CLAVE_DOC.test(s);
+export const esPuntero = (s: unknown): s is string => typeof s === 'string' && s.length <= 120 && /^(\/[A-Za-z0-9_-]+)+$/.test(s);
+function leerTexto(x: unknown): TextoBorrador | null {
+	if (!esObjeto(x) || !esObjeto(x.valores) || !esObjeto(x.max) || !Array.isArray(x.bloqueados)) return null;
+	if (JSON.stringify(x.valores).length > 64 * 1024) return null;
+	const max: Record<string, number> = {};
+	for (const [k, v] of Object.entries(x.max)) if (esPuntero(k) && Number.isInteger(v) && (v as number) > 0 && (v as number) <= 5000) max[k] = v as number;
+	return { valores: x.valores, max, bloqueados: x.bloqueados.filter(esPuntero).slice(0, 200) };
+}
+
 // Mensaje que llega por el puerto: su forma, o null.
 export function leerEntrante(d: unknown): Entrante | null {
 	if (!esSobre(d)) return null;
@@ -149,6 +172,16 @@ export function leerEntrante(d: unknown): Entrante | null {
 			const clave = typeof d.campo === 'string' && /^\/[a-zA-Z0-9]+$/.test(d.campo) ? d.campo.slice(1) : '';
 			if (!esItem(d.item) || !clave || clave === 'slug' || SOLO_BORRADOR.includes(clave) || !valorValido(clave, d.valor)) return null;
 			return { tipo: 'campo', item: d.item, campo: d.campo as string, valor: d.valor };
+		}
+		case 'textos': {
+			if (!esObjeto(d.documentos)) return null;
+			const documentos: Record<string, TextoBorrador> = {};
+			for (const [clave, t] of Object.entries(d.documentos)) {
+				const leido = esClaveDoc(clave) ? leerTexto(t) : null;
+				if (!leido) return null;
+				documentos[clave] = leido;
+			}
+			return { tipo: 'textos', documentos };
 		}
 		case 'modo':
 			return d.modo === 'editar' || d.modo === 'mirar' ? { tipo: 'modo', modo: d.modo } : null;
@@ -169,9 +202,10 @@ export interface EventoMensaje {
 	source: unknown;
 	ports: readonly MessagePort[];
 }
-export function aceptarIniciar(e: EventoMensaje, padre: unknown, hostname: string): { puerto: MessagePort; modo: Modo } | null {
+export function aceptarIniciar(e: EventoMensaje, padre: unknown, hostname: string): { puerto: MessagePort; modo: Modo; textos: boolean } | null {
 	if (!origenPermitido(e.origin, hostname) || e.source !== padre || e.source === null || e.ports.length !== 1) return null;
 	const d = e.data;
 	if (!esSobre(d) || d.tipo !== 'iniciar') return null;
-	return { puerto: e.ports[0], modo: d.modo === 'mirar' ? 'mirar' : 'editar' };
+	// `textos: true`: la Bóveda sabe editar los textos del sitio (etapa B). Sin eso, el puente no los toca.
+	return { puerto: e.ports[0], modo: d.modo === 'mirar' ? 'mirar' : 'editar', textos: d.textos === true };
 }

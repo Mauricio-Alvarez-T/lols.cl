@@ -229,6 +229,19 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 | `empresa` | `razonSocial`, `rut`, `fundacion`, `direccion`, `telefono`, `soloWhatsapp`, `correo` (solo administrar); `lema`, `directrices`, `horario`, `mutual` | pie (todas las páginas), Contacto, portada (lema), Empresa (directrices), Trabaja con nosotros (correo) |
 | `inicio` | `ubicacion`; `manifiesto` (3 líneas: `texto` + `resalte`, la parte en verde; derivado); `cifras` (3: `valor` derivado, `prefijo`/`sufijo` «+» o nada, `etiqueta`); `titulos` (`enObra`, `confianza`, `proximos`, `servicios`) | portada |
 
+### Etapa B: textos del sitio (sigue siendo la versión 1; solo se agregan cosas)
+
+- `iniciar` puede traer `textos: true`: la Bóveda sabe editar documentos. **Sin eso el puente no toca ninguna marca
+  `data-ed-doc`** (una Bóveda vieja sigue igual).
+- `hola` trae `textos: [claves]`: los documentos que esta página muestra (una Bóveda vieja ignora el campo).
+- Bóveda → puente `textos`: `{ documentos: { <clave>: { valores, max: { <puntero>: n }, bloqueados: [<puntero>] } } }`.
+  El puente pone cada `data-ed-campo` con su valor (menos el que se está escribiendo) y rearma los derivados que sabe
+  (`src/scripts/editor/textos.ts`: líneas del manifiesto con su parte verde, cifras, directrices sin punto, horario en
+  minúscula, año de fundación, «Solo WhatsApp»). Solo es editable un campo que viene en `max` y no en `bloqueados`.
+- Puente → Bóveda: `seleccionTexto { doc, campo }` (al tocar un texto o un derivado) y `cambioTexto { doc, campo, valor }`
+  (150 ms después de la última tecla y al salir, recortado al salir). Las otras apariciones del mismo campo en la
+  página siguen lo que se escribe. Tocar un texto que es enlace (correo, WhatsApp) no lo sigue.
+
 ## 5. Seguridad del puente
 - Se carga solo enmarcado y con `?editor`; los visitantes descargan una línea.
 - Texto siempre con `textContent`. Prohibidos en `src/scripts/editor/**`: `innerHTML`, `outerHTML`,

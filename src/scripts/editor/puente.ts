@@ -12,7 +12,8 @@ import { limites } from '../../data/limitesObra';
 import { aplicarBorrador, aplicarObra, itemDe, listasDe, partesDe, ponerFoto, tipoDeFoto, type Contexto } from './aplicar';
 import { montarControles } from './controles';
 import { estilosEditor } from './estilos';
-import { aceptarIniciar, leerEntrante, origenesHola, sobre, type Entrante, type Modo, type ObraBorrador, type ObraParcial, type Saliente } from './protocolo';
+import { aceptarIniciar, leerEntrante, origenesHola, sobre, type Entrante, type Modo, type ObraBorrador, type ObraParcial, type Saliente, type TextoBorrador } from './protocolo';
+import { aplicarTextos, escribirPuntero, marcasDe } from './textos';
 import type { DetalleIr } from '../carrusel';
 
 const build: string | null = import.meta.env.PUBLIC_BUILD_SHA ?? null;
@@ -21,6 +22,9 @@ let modo: Modo = 'mirar';
 const obras = new Map<string, ObraParcial>(); // último JSON de cada obra (para aplicar un `campo`)
 let borrador: ObraBorrador[] = []; // el último borrador (las listas se rearman con él)
 const fotos = new Map<string, string>(); // blob: vigente de cada obra
+// Etapa B: textos del sitio (documentos). Solo con una Bóveda que dijo `textos: true` en `iniciar`.
+let conTextos = false;
+const textos = new Map<string, TextoBorrador>();
 
 const enviar = (m: Saliente) => puerto?.postMessage(sobre(m));
 
@@ -41,18 +45,33 @@ const cargarMoldes = () =>
 		.catch(() => null));
 
 // --- Edición en el lugar ---
-const esCampo = (el: Element | null): el is HTMLElement => !!el && el.hasAttribute('data-ed-campo') && !!el.closest('[data-ed-item]');
+// Un campo de texto de un documento (etapa B) que esta persona puede escribir: con la Bóveda que lo sabe editar, de
+// un documento que vino en `textos` y que no está bloqueado (datos legales sin el permiso).
+const esCampoTexto = (el: Element | null): el is HTMLElement => {
+	if (!conTextos || !el || !el.hasAttribute('data-ed-doc') || !el.hasAttribute('data-ed-campo') || el.closest('[data-ed-item]')) return false;
+	const t = textos.get(el.getAttribute('data-ed-doc')!);
+	const campo = el.getAttribute('data-ed-campo')!;
+	return !!t && Object.prototype.hasOwnProperty.call(t.max, campo) && !t.bloqueados.includes(campo);
+};
+const esCampoObra = (el: Element | null): el is HTMLElement => !!el && el.hasAttribute('data-ed-campo') && !!el.closest('[data-ed-item]');
+const esCampo = (el: Element | null): el is HTMLElement => esCampoObra(el) || esCampoTexto(el);
 const editando = (): HTMLElement | null => {
 	const a = document.activeElement;
 	return esCampo(a) && a.isContentEditable ? a : null;
 };
-const maximo = (el: HTMLElement) => limites[el.getAttribute('data-ed-campo')!.slice(1) as keyof typeof limites] ?? 200;
+const maximo = (el: HTMLElement) =>
+	el.hasAttribute('data-ed-doc')
+		? (textos.get(el.getAttribute('data-ed-doc')!)?.max[el.getAttribute('data-ed-campo')!] ?? 200)
+		: (limites[el.getAttribute('data-ed-campo')!.slice(1) as keyof typeof limites] ?? 200);
 let soportaPlano: boolean | null = null;
 
 // En modo editar, cada campo es editable (así el clic deja el cursor donde se tocó).
 function prepararEdicion() {
 	for (const el of document.querySelectorAll<HTMLElement>('[data-ed-campo]')) {
-		if (!el.closest('[data-ed-item]')) continue;
+		if (!esCampo(el)) {
+			if (el.hasAttribute('data-ed-doc')) el.removeAttribute('contenteditable');
+			continue;
+		}
 		if (modo !== 'editar') {
 			el.removeAttribute('contenteditable');
 			continue;
@@ -75,6 +94,7 @@ function ponerModo(m: Modo) {
 // `cambio`: 150 ms después de la última tecla y al salir del campo.
 let pendiente: { el: HTMLElement; reloj: number } | null = null;
 function cambio(el: HTMLElement, final: boolean) {
+	if (esCampoTexto(el)) return cambioTexto(el, final);
 	const item = el.closest('[data-ed-item]')?.getAttribute('data-ed-item');
 	if (!item) return;
 	const texto = el.textContent ?? '';
@@ -84,6 +104,19 @@ function cambio(el: HTMLElement, final: boolean) {
 	// Las otras apariciones del mismo campo (carrusel, ficha, tarjeta) siguen lo que se escribe; la Bóveda
 	// no lo devuelve como `campo`. El que se está escribiendo no se toca (ctx.editando).
 	void ponerCampo(item, campo, valor);
+}
+// Un texto del sitio: a la Bóveda y a sus otras apariciones en la página (el pie se repite, el teléfono dos veces…).
+function cambioTexto(el: HTMLElement, final: boolean) {
+	const doc = el.getAttribute('data-ed-doc')!;
+	const campo = el.getAttribute('data-ed-campo')!;
+	const t = textos.get(doc);
+	if (!t) return;
+	const texto = el.textContent ?? '';
+	const valor = final ? texto.trim() : texto;
+	enviar({ tipo: 'cambioTexto', doc, campo, valor });
+	t.valores = escribirPuntero(t.valores, campo, valor);
+	for (const otro of marcasDe(document, doc, campo)) if (otro !== el && otro.textContent !== valor) otro.textContent = valor;
+	aplicarTextos(document, { [doc]: t.valores }, el);
 }
 function vaciarPendiente() {
 	if (!pendiente) return;
@@ -174,6 +207,12 @@ let conTab = false;
 const alEntrar = new WeakMap<HTMLElement, string | null>();
 addEventListener('keydown', (e) => (conTab = e.key === 'Tab'), true);
 addEventListener('pointerdown', () => (conTab = false), true);
+function seleccionarTexto(doc: string, campo: string) {
+	const clave = `doc:${doc} ${campo}`;
+	if (clave === ultimaSeleccion) return;
+	ultimaSeleccion = clave;
+	enviar({ tipo: 'seleccionTexto', doc, campo });
+}
 function seleccionar(item: string, campo: string | null) {
 	const clave = `${item} ${campo}`;
 	if (clave === ultimaSeleccion) return;
@@ -185,7 +224,8 @@ addEventListener(
 	(e) => {
 		const el = e.target as HTMLElement;
 		if (esCampo(el)) alEntrar.set(el, el.textContent);
-		if (modo === 'editar' && esCampo(el) && conTab) seleccionar(el.closest('[data-ed-item]')!.getAttribute('data-ed-item')!, el.getAttribute('data-ed-campo'));
+		if (modo === 'editar' && esCampoTexto(el) && conTab) seleccionarTexto(el.getAttribute('data-ed-doc')!, el.getAttribute('data-ed-campo')!);
+		else if (modo === 'editar' && esCampoObra(el) && conTab) seleccionar(el.closest('[data-ed-item]')!.getAttribute('data-ed-item')!, el.getAttribute('data-ed-campo'));
 	},
 	true,
 );
@@ -199,6 +239,18 @@ addEventListener(
 		if (modo !== 'editar') return;
 		const t = e.target as HTMLElement;
 		const parte = t.closest('[data-ed-item]');
+		// Etapa B: un texto del sitio (fuera de las obras). Tocarlo lo edita sin seguir su enlace (correo, WhatsApp) ni
+		// abrir lo que lo contiene (el teléfono del pie); un derivado o un campo bloqueado se abre en el panel.
+		const delDoc = !parte && conTabla(t);
+		if (delDoc) {
+			e.preventDefault();
+			e.stopPropagation();
+			const doc = delDoc.getAttribute('data-ed-doc')!;
+			const campo = delDoc.getAttribute('data-ed-campo') ?? delDoc.getAttribute('data-ed-derivado')!;
+			seleccionarTexto(doc, campo);
+			if (esCampoTexto(delDoc) && delDoc.isContentEditable && document.activeElement !== delDoc) delDoc.focus();
+			return;
+		}
 		if (!parte) return;
 		const item = parte.getAttribute('data-ed-item')!;
 		const enlace = t.closest('a');
@@ -268,6 +320,13 @@ addEventListener(
 	true,
 );
 
+// La marca de texto (etapa B) más cercana, si la Bóveda edita textos y su documento vino en el borrador.
+function conTabla(t: HTMLElement): HTMLElement | null {
+	if (!conTextos) return null;
+	const m = t.closest<HTMLElement>('[data-ed-doc][data-ed-campo],[data-ed-doc][data-ed-derivado]');
+	return m && textos.has(m.getAttribute('data-ed-doc')!) ? m : null;
+}
+
 // Un campo de una obra, en todas sus apariciones (menos el que se está escribiendo).
 async function ponerCampo(item: string, campo: string, valor: unknown) {
 	const doc = await cargarMoldes();
@@ -308,6 +367,14 @@ async function procesar(m: Entrante) {
 		case 'campo':
 			await ponerCampo(m.item, m.campo, m.valor);
 			break;
+		case 'textos': {
+			if (!conTextos) break;
+			textos.clear();
+			for (const [clave, t] of Object.entries(m.documentos)) textos.set(clave, t);
+			aplicarTextos(document, Object.fromEntries([...textos].map(([k, t]) => [k, t.valores])), editando());
+			prepararEdicion();
+			break;
+		}
 		case 'modo':
 			ponerModo(m.modo);
 			break;
@@ -348,12 +415,15 @@ function alIniciar(e: MessageEvent) {
 	removeEventListener('message', alIniciar);
 	puerto = ok.puerto;
 	puerto.onmessage = recibir;
+	conTextos = ok.textos;
 	ponerModo(ok.modo);
 	cargarMoldes();
 }
 addEventListener('message', alIniciar);
 
-const hola: Saliente = { tipo: 'hola', ruta: location.pathname, build, listas: listasDe(document), limites: { ...limites } };
+// `textos`: los documentos que esta página muestra (etapa B); una Bóveda vieja ignora el campo.
+const docsEnPagina = [...new Set([...document.querySelectorAll('[data-ed-doc]')].map((e) => e.getAttribute('data-ed-doc')!))].sort();
+const hola: Saliente = { tipo: 'hola', ruta: location.pathname, build, listas: listasDe(document), limites: { ...limites }, textos: docsEnPagina };
 for (const origen of origenesHola(location.hostname, [location.ancestorOrigins?.[0], document.referrer])) {
 	window.parent.postMessage(sobre(hola), origen);
 }
