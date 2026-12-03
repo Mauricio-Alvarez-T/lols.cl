@@ -6,27 +6,30 @@
 // A futuro las fotos reales se suben desde la Bóveda, como las obras (Marcos, 11-11-2026): cada
 // categoría (y cada tipo de andamio) con sus imágenes; el sitio las toma al compilar.
 import Pendiente from './Pendiente.astro';
-import Referencial from './Referencial.astro';
+import Foto from './Foto.astro';
 import Pictograma from './Pictograma.astro';
 import { equipamiento, tituloEquipamiento } from '../data/empresa';
 import { fotosEquipamiento, fotosAndamios } from '../data/referencia';
+import { fotos, DOC_FOTOS } from '../data/fotos';
 
 const idPanel = 'ficha-equipamiento';
+// El aviso sale mientras falte alguna foto real (categorías o tipos de andamio).
+const faltanFotos = [...Object.values(fotos.equipamiento), ...Object.values(fotos.andamios)].some((m) => !m.archivo);
 ---
 
 <div class="equipamiento">
 	<div class="cabecera">
 		<h2 data-ed-doc="equipamiento" data-ed-campo="/titulo">{tituloEquipamiento}</h2>
 	</div>
-	<Pendiente texto="fotos reales del equipamiento (se subirán desde la Bóveda)" />
+	{faltanFotos && <Pendiente texto="fotos reales del equipamiento (se subirán desde la Bóveda)" />}
 
 	<ul class="mosaico" data-mosaico>
 		{
 			equipamiento.map((c) => (
 				<li class="item">
 					<a href={`#equipo-${c.clave}`} data-abre={`equipo-${c.clave}`}>
-						<div class="foto marco marco-mosaico">
-							<Referencial imagen={fotosEquipamiento[c.clave]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" />
+						<div class="foto marco marco-mosaico" data-ed-doc={DOC_FOTOS} data-ed-derivado={`/equipamiento/${c.clave}`}>
+							<Foto medio={fotos.equipamiento[c.clave as keyof typeof fotos.equipamiento]} referencial={fotosEquipamiento[c.clave]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" />
 						</div>
 						<h3 class="nombre">
 							<Pictograma nombre={c.pictograma} />
@@ -68,8 +71,8 @@ const idPanel = 'ficha-equipamiento';
 									<ul class="tipos">
 										{c.tipos.map((t) => (
 											<li>
-												<div class="marco foto-tipo">
-													<Referencial imagen={fotosAndamios[t.clave]} sizes="(max-width: 640px) 100vw, 33vw" />
+												<div class="marco foto-tipo" data-ed-doc={DOC_FOTOS} data-ed-derivado={`/andamios/${t.clave}`}>
+													<Foto medio={fotos.andamios[t.clave as keyof typeof fotos.andamios]} referencial={fotosAndamios[t.clave]} sizes="(max-width: 640px) 100vw, 33vw" />
 												</div>
 												<p class="tipo-nombre" data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/tipos/${c.tipos!.indexOf(t)}/nombre`}>{t.nombre}</p>
 												<p class="tipo-texto" data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/tipos/${c.tipos!.indexOf(t)}/texto`}>{t.texto}</p>

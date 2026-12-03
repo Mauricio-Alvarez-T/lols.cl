@@ -9,7 +9,7 @@
 // Prohibido aquí (verificar-editor.mjs lo revisa): innerHTML, outerHTML, insertAdjacentHTML,
 // document.write, eval y new Function. Texto siempre con textContent.
 import { limites } from '../../data/limitesObra';
-import { aplicarBorrador, aplicarObra, itemDe, listasDe, partesDe, ponerFoto, tipoDeFoto, type Contexto } from './aplicar';
+import { aplicarBorrador, aplicarObra, fotoEnMarco, itemDe, listasDe, partesDe, ponerFoto, tipoDeFoto, type Contexto } from './aplicar';
 import { montarControles } from './controles';
 import { estilosEditor } from './estilos';
 import { aceptarIniciar, leerEntrante, origenesHola, sobre, type Entrante, type Modo, type ObraBorrador, type ObraParcial, type Saliente, type TextoBorrador } from './protocolo';
@@ -22,6 +22,7 @@ let modo: Modo = 'mirar';
 const obras = new Map<string, ObraParcial>(); // último JSON de cada obra (para aplicar un `campo`)
 let borrador: ObraBorrador[] = []; // el último borrador (las listas se rearman con él)
 const fotos = new Map<string, string>(); // blob: vigente de cada obra
+const medios = new Map<string, string>(); // blob: vigente de cada lugar del documento `fotos` (bloque 3a)
 // Etapa B: textos del sitio (documentos). Solo con una Bóveda que dijo `textos: true` en `iniciar`.
 let conTextos = false;
 const textos = new Map<string, TextoBorrador>();
@@ -395,6 +396,17 @@ async function procesar(m: Entrante) {
 			const vieja = fotos.get(m.item);
 			fotos.set(m.item, url);
 			ponerFoto(document, m.item, url);
+			if (vieja) URL.revokeObjectURL(vieja);
+			break;
+		}
+		case 'medio': {
+			const tipo = tipoDeFoto(m.bytes);
+			if (!tipo) break;
+			const url = URL.createObjectURL(new Blob([m.bytes], { type: tipo }));
+			const clave = `${m.doc} ${m.campo}`;
+			const vieja = medios.get(clave);
+			medios.set(clave, url);
+			for (const marco of marcasDe(document, m.doc, m.campo, 'data-ed-derivado')) fotoEnMarco(marco, url);
 			if (vieja) URL.revokeObjectURL(vieja);
 			break;
 		}

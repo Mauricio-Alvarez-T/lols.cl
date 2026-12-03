@@ -247,6 +247,18 @@ sitio muestra el ejemplo de `src/data/ejemplos.ts` con su marcador `[PENDIENTE]`
 hasta completarlos, ahora desde la Bóveda. Los servicios del documento tienen que ser los de `src/data/empresa.ts`
 (`verificar-contenido.mjs` lo revisa).
 
+**Fotos del sitio** (bloque 3a, documento `fotos`): cada lugar con foto es un **medio**, un objeto
+`{ archivo, alt, ancho, alto }` con `x-formato: "medio"` y `x-ancho-min` (el ancho mínimo que la Bóveda exige al subir:
+1600 los banners y servicios, 800 el equipamiento y los andamios). Nadie lo escribe a mano: en la Bóveda se sube la foto
+con las mismas dos llaves que la portada de una obra («no se reconoce a nadie» + aprobación de quien publica; rechazar la
+bloquea para siempre) y la publicación escribe el medio y sus dos WebP en
+`public/sitio/fotos/<lugar>.<hash8>-<800|1600>.webp` (`<lugar>` = el puntero con guiones: `banners-proyectos`).
+`archivo` vacío = todavía no hay foto real: el sitio muestra la imagen referencial marcada (`src/data/referencia.ts`).
+`ancho`/`alto` son los de la versión grande; el `-1600` de una foto de 800 a 1600 px mide lo que mide (`imagenDe` arma el
+`srcset` con el ancho real). `verificar-contenido.mjs` falla si un medio nombra un WebP que no está.
+Cada lugar va marcado en el contenedor de la imagen con `data-ed-doc="fotos"` + `data-ed-derivado="<puntero>"`
+(`ObraPortada` con `medio`/`marca`, `MosaicoServicios`, `Equipamiento`). Un medio no puede ir dentro de una lista.
+
 ### Etapa B: textos del sitio (sigue siendo la versión 1; solo se agregan cosas)
 
 - `iniciar` puede traer `textos: true`: la Bóveda sabe editar documentos. **Sin eso el puente no toca ninguna marca
@@ -259,6 +271,9 @@ hasta completarlos, ahora desde la Bóveda. Los servicios del documento tienen q
 - Puente → Bóveda: `seleccionTexto { doc, campo }` (al tocar un texto o un derivado) y `cambioTexto { doc, campo, valor }`
   (150 ms después de la última tecla y al salir, recortado al salir). Las otras apariciones del mismo campo en la
   página siguen lo que se escribe. Tocar un texto que es enlace (correo, WhatsApp) no lo sigue.
+- Bóveda → puente `medio { doc, campo, bytes }` (bloque 3a): la foto recién subida de un lugar, como vista previa
+  hasta publicar (bytes transferidos, igual que `foto`). El puente cambia la imagen de cada marca del lugar y oculta la
+  etiqueta «Imagen referencial».
 
 ## 5. Seguridad del puente
 - Se carga solo enmarcado y con `?editor`; los visitantes descargan una línea.

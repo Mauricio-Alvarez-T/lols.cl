@@ -566,14 +566,17 @@ export function tipoDeFoto(bytes: ArrayBuffer): 'image/webp' | 'image/jpeg' | nu
 export function ponerFoto(doc: Document, item: string, url: string) {
 	for (const parte of partesDe(doc, item)) {
 		const marcos = [...(parte.matches('[data-ed-foto]') ? [parte] : []), ...parte.querySelectorAll<HTMLElement>('[data-ed-foto]')];
-		for (const marco of marcos) {
-			const img = marco.querySelector('img');
-			if (!img) continue;
-			img.removeAttribute('srcset');
-			img.removeAttribute('sizes');
-			img.setAttribute('src', url);
-			// La etiqueta «Imagen referencial» ya no corresponde.
-			for (const etiqueta of marco.querySelectorAll('.etiqueta-ref')) ocultar(etiqueta, true);
-		}
+		for (const marco of marcos) fotoEnMarco(marco, url);
 	}
+}
+
+/** Cambia la imagen de un marco por `url` (un blob:) y oculta la etiqueta «Imagen referencial». */
+export function fotoEnMarco(marco: Element, url: string) {
+	const img = marco.querySelector('img');
+	if (!img) return;
+	img.removeAttribute('srcset');
+	img.removeAttribute('sizes');
+	img.setAttribute('src', url);
+	// La etiqueta «Imagen referencial» ya no corresponde.
+	for (const etiqueta of marco.querySelectorAll('.etiqueta-ref')) ocultar(etiqueta, true);
 }

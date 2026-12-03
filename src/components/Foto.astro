@@ -1,0 +1,24 @@
+---
+// Una foto del sitio que se cambia desde la Bóveda (src/data/fotos.ts): la real si ya está publicada; si no, la
+// imagen referencial con su etiqueta (Referencial.astro), tal como antes.
+import Referencial from './Referencial.astro';
+import { imagenDe, type Medio } from '../data/fotos';
+import type { ImagenReferencial } from '../data/referencia';
+
+interface Props {
+	medio: Medio;
+	referencial: ImagenReferencial;
+	sizes?: string;
+	carga?: 'eager' | 'lazy';
+}
+const { medio, referencial, sizes = '100vw', carga = 'lazy' } = Astro.props;
+const real = medio.archivo ? imagenDe(medio) : null;
+---
+
+{
+	real ? (
+		<img src={real.src} srcset={real.srcset} sizes={sizes} alt={real.alt} width={real.width} height={real.height} loading={carga} decoding="async" fetchpriority={carga === 'eager' ? 'high' : undefined} />
+	) : (
+		<Referencial imagen={referencial} sizes={sizes} carga={carga} />
+	)
+}

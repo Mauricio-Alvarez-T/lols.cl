@@ -51,7 +51,9 @@ export type Entrante =
 	| { tipo: 'campo'; item: string; campo: string; valor: unknown }
 	| { tipo: 'modo'; modo: Modo }
 	| { tipo: 'mostrar'; item: string }
-	| { tipo: 'foto'; item: string; bytes: ArrayBuffer };
+	| { tipo: 'foto'; item: string; bytes: ArrayBuffer }
+	// Bloque 3a: la foto recién subida de un lugar del documento `fotos` (vista previa hasta publicar).
+	| { tipo: 'medio'; doc: string; campo: string; bytes: ArrayBuffer };
 
 export interface ListaHola {
 	regla: string;
@@ -189,6 +191,8 @@ export function leerEntrante(d: unknown): Entrante | null {
 			return esItem(d.item) ? { tipo: 'mostrar', item: d.item } : null;
 		case 'foto':
 			return esItem(d.item) && d.bytes instanceof ArrayBuffer ? { tipo: 'foto', item: d.item, bytes: d.bytes } : null;
+		case 'medio':
+			return esClaveDoc(d.doc) && esPuntero(d.campo) && d.bytes instanceof ArrayBuffer ? { tipo: 'medio', doc: d.doc, campo: d.campo, bytes: d.bytes } : null;
 		default:
 			return null;
 	}

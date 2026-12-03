@@ -5,10 +5,11 @@
 // arriba y abajo y no se sale de la página (src/scripts/mosaico.ts). Sin JavaScript cada
 // foto lleva a la página del servicio.
 import Pictograma from './Pictograma.astro';
-import Referencial from './Referencial.astro';
+import Foto from './Foto.astro';
 import FichaServicio from './FichaServicio.astro';
 import { servicios } from '../data/empresa';
 import { bandasServicio } from '../data/referencia';
+import { fotos, DOC_FOTOS } from '../data/fotos';
 
 interface Props {
 	titulo?: 'h2' | 'h3';
@@ -24,8 +25,8 @@ const idPanel = 'ficha-servicios';
 		servicios.map((s) => (
 			<li class="item">
 				<a href={`/servicios/${s.slug}/`} data-abre={`servicio-${s.slug}`}>
-					<div class="foto marco marco-mosaico">
-						<Referencial imagen={bandasServicio[s.slug]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" />
+					<div class="foto marco marco-mosaico" data-ed-doc={DOC_FOTOS} data-ed-derivado={`/servicios/${s.slug}`}>
+						<Foto medio={fotos.servicios[s.slug as keyof typeof fotos.servicios]} referencial={bandasServicio[s.slug]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" />
 					</div>
 					<Titulo class="nombre">
 						<Pictograma nombre={s.icono} />
