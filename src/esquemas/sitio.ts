@@ -172,6 +172,45 @@ export const esquemaPaginas = z
 	})
 	.meta({ title: 'Páginas' });
 
+// ─── Bloque 4: equipamiento ───
+// Las 6 categorías por su clave (el pictograma y las fotos siguen en el código: src/data/empresa.ts y referencia.ts).
+// Cada una con su lista de ítems: la primera LISTA de largo variable del contrato (`items` + minItems/maxItems); en la
+// Bóveda se agregan, quitan y ordenan en el panel, y cada ítem se puede escribir en el lugar.
+const itemsEquipo = (titulo: string) =>
+	z
+		.array(texto(80, 'Ítem'))
+		.min(1)
+		.max(15)
+		.meta({ title: `Qué incluye: ${titulo}`, description: 'Sin cantidades y sin repetir el nombre de la categoría.' });
+const categoria = (titulo: string) =>
+	z.strictObject({ titulo: texto(40, `Nombre de la categoría (${titulo})`), items: itemsEquipo(titulo) }).meta({ title: titulo });
+const tipoAndamio = (n: number) =>
+	z
+		.strictObject({ nombre: texto(40, `Tipo ${n}`), texto: texto(160, `Detalle del tipo ${n}`) })
+		.meta({ title: `Tipo de andamio ${n}` });
+
+export const esquemaEquipamiento = z
+	.strictObject({
+		titulo: texto(60, 'Título de la sección', 'En la página Empresa.'),
+		categorias: z
+			.strictObject({
+				alzaprimas: categoria('Alzaprimas y vigas'),
+				moldajes: categoria('Moldajes'),
+				andamios: z
+					.strictObject({
+						titulo: texto(40, 'Nombre de la categoría (Andamios)'),
+						items: itemsEquipo('Andamios'),
+						tipos: z.tuple([tipoAndamio(1), tipoAndamio(2), tipoAndamio(3)]).meta({ title: 'Tipos de andamio (con foto)' }),
+					})
+					.meta({ title: 'Andamios' }),
+				maquinaria: categoria('Maquinaria'),
+				vehiculos: categoria('Vehículos'),
+				seguridad: categoria('Seguridad'),
+			})
+			.meta({ title: 'Categorías' }),
+	})
+	.meta({ title: 'Equipamiento' });
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
@@ -179,6 +218,7 @@ export const documentos = {
 	servicios: esquemaServicios,
 	comun: esquemaComun,
 	paginas: esquemaPaginas,
+	equipamiento: esquemaEquipamiento,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

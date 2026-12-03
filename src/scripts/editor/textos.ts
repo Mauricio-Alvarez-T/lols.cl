@@ -45,6 +45,26 @@ export function partirResalte(texto: string, resalte: string) {
 /** Rearma un derivado con su valor; false si no se sabe hacerlo (queda como está hasta publicar). */
 export function ponerDerivado(el: HTMLElement, doc: string, puntero: string, datos: Doc, plantillaResalte: Element | null): boolean {
 	const v = leerPuntero(datos, puntero);
+	// Una LISTA de textos (bloque 4: ítems del equipamiento): un <li> por ítem, clonando uno del build (conserva sus
+	// atributos y estilos) y con su marca data-ed-campo por índice, para escribirlo en el lugar.
+	if ((el.tagName === 'UL' || el.tagName === 'OL') && Array.isArray(v) && v.every((x) => typeof x === 'string')) {
+		const molde = el.querySelector(':scope > li');
+		if (!molde) return false;
+		const actuales = [...el.querySelectorAll<HTMLElement>(':scope > li')];
+		v.forEach((texto, i) => {
+			let li = actuales[i];
+			if (!li) {
+				li = molde.cloneNode(false) as HTMLElement;
+				li.removeAttribute('contenteditable');
+				el.append(li);
+			}
+			li.setAttribute('data-ed-doc', doc);
+			li.setAttribute('data-ed-campo', `${puntero}/${i}`);
+			if (li.textContent !== texto) li.textContent = texto;
+		});
+		for (const sobra of actuales.slice(v.length)) sobra.remove();
+		return true;
+	}
 	if (doc === 'inicio' && /^\/manifiesto\/\d+$/.test(puntero) && v && typeof v === 'object') {
 		const { texto, resalte } = v as { texto?: unknown; resalte?: unknown };
 		if (typeof texto !== 'string') return false;
