@@ -636,6 +636,26 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(textos(marcasDe(doc, 'comun', '/contacto'))).toEqual(['Conversemos']);
 	});
 
+	it('bloque 4: la lista de un equipamiento crece y se achica clonando un <li> del build', () => {
+		const doc = leer('empresa/index.html');
+		const equipamiento = JSON.parse(readFileSync('src/content/sitio/equipamiento.json', 'utf8'));
+		const lista = marcasDe(doc, 'equipamiento', '/categorias/vehiculos/items', 'data-ed-derivado')[0];
+		const cid = [...lista.querySelector('li')!.attributes].find((a) => a.name.startsWith('data-astro-cid-'))?.name;
+		expect(textos([...lista.querySelectorAll('li')])).toEqual(equipamiento.categorias.vehiculos.items);
+		equipamiento.categorias.vehiculos.items = ['Camión con pluma', 'Camiones', 'Camionetas', 'Grúa móvil'];
+		aplicarTextos(doc, { equipamiento });
+		const lis = [...lista.querySelectorAll('li')];
+		expect(textos(lis)).toEqual(['Camión con pluma', 'Camiones', 'Camionetas', 'Grúa móvil']);
+		expect(lis[3].getAttribute('data-ed-campo')).toBe('/categorias/vehiculos/items/3');
+		if (cid) expect(lis[3].hasAttribute(cid)).toBe(true);
+		equipamiento.categorias.vehiculos.items = ['Camionetas'];
+		aplicarTextos(doc, { equipamiento });
+		expect(textos([...lista.querySelectorAll('li')])).toEqual(['Camionetas']);
+		equipamiento.categorias.andamios.tipos[2].nombre = 'Torre móvil';
+		aplicarTextos(doc, { equipamiento });
+		expect(textos(marcasDe(doc, 'equipamiento', '/categorias/andamios/tipos/2/nombre'))).toEqual(['Torre móvil']);
+	});
+
 	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
 		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });

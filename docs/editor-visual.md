@@ -214,7 +214,7 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
@@ -231,6 +231,11 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 | `servicios` | por slug (`construccion`, `montaje-industrial`, `electricidad`): `problema`, `resumen` | ficha del servicio (portada y Servicios) y su página |
 | `comun` | `contacto` (título de la franja de contacto cuando la página no trae uno propio); `proceso` (4 pasos: `titulo`, `texto`) | franja de contacto; «Qué pasa después» en Cotizar |
 | `paginas` | `proyectos`, `servicios` (`titulo`, `bajada`); `contacto` (`titulo`); `cotizar` (`titulo`, `bajada`); `trabaja` (`titulo`, `bajada`, `motivos` ×2); `error404` (`titulo`, `bajada`) | encabezado de cada página |
+| `equipamiento` | `titulo`; `categorias.<clave>` (`alzaprimas`, `moldajes`, `andamios`, `maquinaria`, `vehiculos`, `seguridad`): `titulo`, `items` (lista de 1 a 15 textos); `andamios.tipos` (3: `nombre`, `texto`) | página Empresa |
+
+**Listas** (bloque 4): un arreglo de textos de largo variable (`items` + `minItems`/`maxItems` en el esquema). Cada
+`<li>` lleva `data-ed-campo` con su índice (se escribe en el lugar) y la lista entera `data-ed-derivado` (se agrega,
+quita u ordena en el panel; el puente rearma los `<li>` clonando uno del build).
 
 **Vacío = pendiente** (bloque 2): los textos que todavía no están decididos van como `""` (esquema sin `minLength`). El
 sitio muestra el ejemplo de `src/data/ejemplos.ts` con su marcador `[PENDIENTE]`, y el build de lols.cl sigue fallando
