@@ -45,13 +45,15 @@ const bloques = [
 ];
 import ObraPortada from '../../components/ObraPortada.astro';
 import { bandas } from '../../data/referencia';
+import { cargar } from '../../data/sitio';
+const pagina = cargar('paginas').proyectos;
 ---
 
 <Base title="Proyectos" description="Obras en construcción, contratadas y terminadas de LOLS Ingeniería.">
 	<ObraPortada imagen={bandas.proyectos} baja>
 		<p class="etiqueta">Proyectos</p>
-		<h1 class="display largo">Obras que hablan por nosotros</h1>
-		<p class="bajada"><Pendiente texto="una frase sobre el portafolio (tipos de obra, años, regiones)">Edificios de oficinas, centros de bodegas y obras industriales en la Región Metropolitana.</Pendiente></p>
+		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/proyectos/titulo">{pagina.titulo}</h1>
+		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/proyectos/bajada">{pagina.bajada || <Pendiente texto="una frase sobre el portafolio (tipos de obra, años, regiones)">Edificios de oficinas, centros de bodegas y obras industriales en la Región Metropolitana.</Pendiente>}</p>
 	</ObraPortada>
 
 	<nav class="contenedor bloques" aria-label="Bloques de proyectos">
