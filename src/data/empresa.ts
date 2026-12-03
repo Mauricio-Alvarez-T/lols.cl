@@ -46,51 +46,32 @@ export interface CategoriaEquipo {
 	items: (string | { texto: string; revisar: string })[];
 }
 
-export const equipamiento: CategoriaEquipo[] = [
-	{
-		clave: 'alzaprimas',
-		titulo: 'Alzaprimas y vigas',
-		pictograma: 'alzaprima',
-		items: ['Cerradas de 1,9 a 3,5 m', 'Telescópicas de hasta 6,6 m', 'Vigas de 3 a 4 m', 'Vigas PERI'],
-	},
-	{
-		clave: 'moldajes',
-		titulo: 'Moldajes',
-		pictograma: 'moldaje',
-		items: ['Paneles fenólicos de 10 × 60 a 60 × 150 cm', 'Esquineros y ángulos', 'Alineadores de 3 y 6 m', 'Separadores de muro, pernos y tuercas', 'Cabezales, trípodes y escuadras de muro'],
-	},
-	{
-		clave: 'andamios',
-		titulo: 'Andamios',
-		pictograma: 'andamio',
-		// Sin "tipo europeo" (Marcos, 08-10-2026): los tipos que se usan en Chile y que calzan con las
-		// piezas del inventario de la Bóveda.
-		tipos: [
-			{ clave: 'multidireccional', nombre: 'Multidireccional', texto: 'Verticales, horizontales y diagonales para armar en altura alrededor de la obra.' },
-			{ clave: 'saliente', nombre: 'Saliente', texto: 'Apoyado en ménsulas, para trabajar en el borde de losas y fachadas.' },
-			{ clave: 'movil', nombre: 'Móvil', texto: 'Torre sobre ruedas que se traslada por la obra, para interiores y terminaciones.' },
-		],
-		items: ['Patas regulables', 'Bandejas, tablones y escaleras', 'Malla de seguridad'],
-	},
-	{
-		clave: 'maquinaria',
-		titulo: 'Maquinaria',
-		pictograma: 'maquinaria',
-		items: ['Grúa horquilla de 5 t', 'Bombas de hormigón y hormigoneras', 'Elevadores de 4 a 12 m', 'Mini retroexcavadora', 'Cortadora y dobladora de fierro', 'Placa compactadora y soldadora', 'Contenedores de oficina, baño y bodega para la faena'],
-	},
-	{
-		clave: 'vehiculos',
-		titulo: 'Vehículos',
-		pictograma: 'vehiculo',
-		items: ['Camión con pluma', 'Camiones', 'Camionetas'],
-	},
-	{
-		clave: 'seguridad',
-		titulo: 'Seguridad',
-		pictograma: 'seguridad',
-		items: ['Elementos de protección personal (EPP)', 'Equipos de seguridad para faena'],
-	},
-];
+// Títulos, ítems y tipos de andamio: src/content/sitio/equipamiento.json, editables desde la Bóveda. Aquí quedan la
+// clave, el pictograma y la clave de cada tipo de andamio (las fotos de src/data/referencia.ts van por esas claves).
+// Sin "tipo europeo" en los andamios (Marcos, 08-10-2026): los tipos que se usan en Chile y que calzan con las piezas
+// del inventario de la Bóveda.
+const docEquipo = cargar('equipamiento');
+export const tituloEquipamiento = docEquipo.titulo;
+const PICTOGRAMAS_EQUIPO = {
+	alzaprimas: 'alzaprima',
+	moldajes: 'moldaje',
+	andamios: 'andamio',
+	maquinaria: 'maquinaria',
+	vehiculos: 'vehiculo',
+	seguridad: 'seguridad',
+} as const satisfies Record<keyof typeof docEquipo.categorias, NombrePictograma>;
+const CLAVES_TIPO_ANDAMIO = ['multidireccional', 'saliente', 'movil'] as const;
+
+export const equipamiento: CategoriaEquipo[] = (Object.keys(PICTOGRAMAS_EQUIPO) as (keyof typeof PICTOGRAMAS_EQUIPO)[]).map((clave) => {
+	const c = docEquipo.categorias[clave];
+	return {
+		clave,
+		titulo: c.titulo,
+		pictograma: PICTOGRAMAS_EQUIPO[clave],
+		...('tipos' in c ? { tipos: c.tipos.map((t, i) => ({ clave: CLAVES_TIPO_ANDAMIO[i], nombre: t.nombre, texto: t.texto })) } : {}),
+		items: c.items,
+	};
+});
 
 export const telefonoHref = (t: string) => 'tel:' + t.replace(/[^\d+]/g, '');
 

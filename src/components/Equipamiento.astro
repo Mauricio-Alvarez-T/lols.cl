@@ -8,7 +8,7 @@
 import Pendiente from './Pendiente.astro';
 import Referencial from './Referencial.astro';
 import Pictograma from './Pictograma.astro';
-import { equipamiento } from '../data/empresa';
+import { equipamiento, tituloEquipamiento } from '../data/empresa';
 import { fotosEquipamiento, fotosAndamios } from '../data/referencia';
 
 const idPanel = 'ficha-equipamiento';
@@ -16,7 +16,7 @@ const idPanel = 'ficha-equipamiento';
 
 <div class="equipamiento">
 	<div class="cabecera">
-		<h2>Equipamiento propio</h2>
+		<h2 data-ed-doc="equipamiento" data-ed-campo="/titulo">{tituloEquipamiento}</h2>
 	</div>
 	<Pendiente texto="fotos reales del equipamiento (se subirán desde la Bóveda)" />
 
@@ -30,7 +30,7 @@ const idPanel = 'ficha-equipamiento';
 						</div>
 						<h3 class="nombre">
 							<Pictograma nombre={c.pictograma} />
-							{c.titulo}
+							<span data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/titulo`}>{c.titulo}</span>
 						</h3>
 					</a>
 				</li>
@@ -55,12 +55,12 @@ const idPanel = 'ficha-equipamiento';
 									<div class="resumen">
 										<h4 class="titulo-ficha" tabindex="-1">
 											<Pictograma nombre={c.pictograma} />
-											{c.titulo}
+											<span data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/titulo`}>{c.titulo}</span>
 										</h4>
 									</div>
-									<ul class="lista">
-										{c.items.map((i) => (
-											<li>{typeof i === 'string' ? i : <Pendiente revisar={i.revisar}>{i.texto}</Pendiente>}</li>
+									<ul class="lista" data-ed-doc="equipamiento" data-ed-derivado={`/categorias/${c.clave}/items`}>
+										{c.items.map((i, n) => (
+											<li data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/items/${n}`}>{typeof i === 'string' ? i : <Pendiente revisar={i.revisar}>{i.texto}</Pendiente>}</li>
 										))}
 									</ul>
 								</div>
@@ -71,8 +71,8 @@ const idPanel = 'ficha-equipamiento';
 												<div class="marco foto-tipo">
 													<Referencial imagen={fotosAndamios[t.clave]} sizes="(max-width: 640px) 100vw, 33vw" />
 												</div>
-												<p class="tipo-nombre">{t.nombre}</p>
-												<p class="tipo-texto">{t.texto}</p>
+												<p class="tipo-nombre" data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/tipos/${c.tipos!.indexOf(t)}/nombre`}>{t.nombre}</p>
+												<p class="tipo-texto" data-ed-doc="equipamiento" data-ed-campo={`/categorias/${c.clave}/tipos/${c.tipos!.indexOf(t)}/texto`}>{t.texto}</p>
 											</li>
 										))}
 									</ul>
