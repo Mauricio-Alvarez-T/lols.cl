@@ -104,6 +104,8 @@ export function aplicarTextos(raiz: Document, textos: Textos, editando: Element 
 		const texto = typeof v === 'string' ? v : typeof v === 'number' ? String(v) : null;
 		if (texto !== null && el.textContent !== texto) el.textContent = texto;
 		el.toggleAttribute('data-ed-vacio', texto === '');
+		// Un texto pendiente (bloque 2: vacío = [PENDIENTE] en el sitio) queda como hueco para tocarlo y escribir.
+		if (texto === '' && !el.hasAttribute('data-ed-hueco')) el.setAttribute('data-ed-hueco', '+ Pendiente: escribir aquí');
 	}
 	for (const el of raiz.querySelectorAll<HTMLElement>('[data-ed-doc][data-ed-derivado]')) {
 		const doc = el.getAttribute('data-ed-doc')!;

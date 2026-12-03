@@ -614,6 +614,28 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(lema.textContent).toBe(empresaJson.lema);
 	});
 
+	it('bloque 2: un texto pendiente (vacío) muestra su hueco en el editor; uno completo reemplaza el ejemplo', () => {
+		const doc = leer('trabaja-con-nosotros/index.html');
+		const paginas = JSON.parse(readFileSync('src/content/sitio/paginas.json', 'utf8'));
+		const bajada = marcasDe(doc, 'paginas', '/trabaja/bajada')[0];
+		expect(bajada.textContent).toMatch(/\S/);   // en el build: el ejemplo con [PENDIENTE]
+		aplicarTextos(doc, { paginas });
+		expect(bajada.textContent).toBe('');
+		expect(bajada.getAttribute('data-ed-hueco')).toBe('+ Pendiente: escribir aquí');
+		paginas.trabaja.motivos[1].titulo = 'Estabilidad laboral';
+		aplicarTextos(doc, { paginas });
+		expect(textos(marcasDe(doc, 'paginas', '/trabaja/motivos/1/titulo'))).toEqual(['Estabilidad laboral']);
+	});
+
+	it('bloque 2: servicios en su ficha y la franja de contacto por defecto', () => {
+		const doc = leer('servicios/index.html');
+		const servicios = JSON.parse(readFileSync('src/content/sitio/servicios.json', 'utf8'));
+		servicios.electricidad.problema = 'Energía para su obra';
+		aplicarTextos(doc, { servicios, comun: { contacto: 'Conversemos', proceso: [] } });
+		expect(textos(marcasDe(doc, 'servicios', '/electricidad/problema'))).toEqual(['Energía para su obra']);
+		expect(textos(marcasDe(doc, 'comun', '/contacto'))).toEqual(['Conversemos']);
+	});
+
 	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
 		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
