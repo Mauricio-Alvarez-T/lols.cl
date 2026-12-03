@@ -11,7 +11,9 @@
 import Pendiente from './Pendiente.astro';
 import Pictograma from './Pictograma.astro';
 import { empresa } from '../data/empresa';
-import { grupos, aniosExperiencia, campoPregunta } from '../data/postulaciones';
+import { grupos, aniosExperiencia, campoPregunta, preguntasRevisadas } from '../data/postulaciones';
+// Marcas del editor visual (documento `cargos`): la pregunta compartida de En obra vive en /aCargo; las demás, en su cargo.
+const edPregunta = (cargoId: string, preguntaId: string) => (preguntaId === 'a-cargo' ? '/aCargo' : `/cargos/${cargoId}/preguntas/${preguntaId}`);
 import { MAX_MB, extPostulacion, acceptDe } from '../data/formatos';
 import '../styles/formulario.css';
 
@@ -29,8 +31,8 @@ const comunes = [{ nombre: 'experiencia', titulo: 'Años de experiencia', opcion
 						<Pictograma nombre={pictogramas[g.id]} />
 					</span>
 					<span class="grupo-texto">
-						<b>{g.nombre}</b>
-						<span>{g.bajada}</span>
+						<b data-ed-doc="cargos" data-ed-campo={`/grupos/${g.id}/nombre`}>{g.nombre}</b>
+						<span><span data-ed-doc="cargos" data-ed-campo={`/grupos/${g.id}/bajada`}>{g.bajada}</span></span>
 					</span>
 					<span class="grupo-n">
 						{g.cargos.length} cargos · {g.cvObligatorio ? 'suba su CV aquí' : 'CV opcional'} <span aria-hidden="true">→</span>
@@ -44,7 +46,7 @@ const comunes = [{ nombre: 'experiencia', titulo: 'Años de experiencia', opcion
 		grupos.map((g) => (
 			<div class="cargos" id={`cargos-${g.id}`} data-panel={g.id}>
 				<div class="cargos-cabeza">
-					<h3>{g.nombre}</h3>
+					<h3 data-ed-doc="cargos" data-ed-campo={`/grupos/${g.id}/nombre`}>{g.nombre}</h3>
 					<a href="#grupos" data-ir="" class="volver">
 						<span aria-hidden="true">←</span> Elegir otro grupo
 					</a>
@@ -53,8 +55,8 @@ const comunes = [{ nombre: 'experiencia', titulo: 'Años de experiencia', opcion
 					{g.cargos.map((c) => (
 						<li>
 							<div class="cargo-texto">
-								<b>{c.nombre}</b>
-								{c.texto && <span>{c.texto}</span>}
+								<b data-ed-doc="cargos" data-ed-campo={`/cargos/${c.id}/nombre`}>{c.nombre}</b>
+								{c.texto && <span><span data-ed-doc="cargos" data-ed-campo={`/cargos/${c.id}/texto`}>{c.texto}</span></span>}
 							</div>
 							<a
 								class="boton secundario"
@@ -145,13 +147,13 @@ const comunes = [{ nombre: 'experiencia', titulo: 'Años de experiencia', opcion
 						{c.preguntas.map((p) => (
 							<fieldset class="opciones" data-grupo-opciones>
 								<legend>
-									{p.texto} {p.varias ? <span class="opcional">(puede marcar varias)</span> : <abbr title="obligatorio">*</abbr>}
+									<span data-ed-doc="cargos" data-ed-campo={`${edPregunta(c.id, p.id)}/texto`}>{p.texto}</span> {p.varias ? <span class="opcional">(puede marcar varias)</span> : <abbr title="obligatorio">*</abbr>}
 								</legend>
 								<div class="chips">
 									{p.opciones.map(([valor, texto]) => (
 										<label class="chip">
 											<input type={p.varias ? 'checkbox' : 'radio'} name={campoPregunta(c, p)} value={valor} required={!p.varias} />
-											<span>{texto}</span>
+											<span><span data-ed-doc="cargos" data-ed-campo={`${edPregunta(c.id, p.id)}/opciones/${valor}`}>{texto}</span></span>
 										</label>
 									))}
 								</div>
@@ -160,7 +162,7 @@ const comunes = [{ nombre: 'experiencia', titulo: 'Años de experiencia', opcion
 					</fieldset>
 				))
 			}
-			<Pendiente texto="preguntas reales de cada cargo (estas son de ejemplo; las revisa la jefatura)" />
+			{!preguntasRevisadas && <Pendiente texto="preguntas reales de cada cargo (estas son de ejemplo; las revisa la jefatura)" />}
 
 			<label for="p-archivos">
 				<span>Suba aquí su currículum (CV) <span class="opcional" data-si-obra>(opcional)</span><abbr title="obligatorio" data-si-prof hidden>*</abbr></span>

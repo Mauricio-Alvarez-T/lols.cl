@@ -656,6 +656,19 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(textos(marcasDe(doc, 'equipamiento', '/categorias/andamios/tipos/2/nombre'))).toEqual(['Torre móvil']);
 	});
 
+	it('bloque 5: cargos — la pregunta compartida cambia en todos los oficios; las etiquetas de opción por su valor', () => {
+		const doc = leer('trabaja-con-nosotros/index.html');
+		const cargos = JSON.parse(readFileSync('src/content/sitio/cargos.json', 'utf8'));
+		cargos.aCargo.texto = '¿Ha dirigido personas?';
+		cargos.cargos.electricista.preguntas['licencia-sec'].opciones.no = 'No tiene';
+		cargos.grupos['en-obra'].nombre = 'En terreno';
+		aplicarTextos(doc, { cargos });
+		expect(new Set(textos(marcasDe(doc, 'cargos', '/aCargo/texto')))).toEqual(new Set(['¿Ha dirigido personas?']));
+		expect(marcasDe(doc, 'cargos', '/aCargo/texto').length).toBe(7);
+		expect(textos(marcasDe(doc, 'cargos', '/cargos/electricista/preguntas/licencia-sec/opciones/no'))).toEqual(['No tiene']);
+		expect(new Set(textos(marcasDe(doc, 'cargos', '/grupos/en-obra/nombre')))).toEqual(new Set(['En terreno']));
+	});
+
 	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
 		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
