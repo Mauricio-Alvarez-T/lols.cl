@@ -25,7 +25,8 @@ import { cargar, partirResalte } from '../data/sitio';
 import { proyectos, obrasConfianza } from '../data/proyectos';
 import { seleccionar } from '../data/selecciones';
 import MosaicoServicios from '../components/MosaicoServicios.astro';
-import { obrasEnCurso, videos } from '../data/referencia';
+import { obrasEnCurso } from '../data/referencia';
+import { videoDe } from '../data/videos';
 import ObraPortada from '../components/ObraPortada.astro';
 
 // Listas de obras: reglas de src/data/selecciones.ts (marcas del editor visual en cada carrusel).
@@ -44,7 +45,7 @@ const manifiesto = inicio.manifiesto.map((l) => partirResalte(l.texto, l.resalte
 
 <Base title="LOLS Ingeniería" description={`${empresa.razonSocial}. ${empresa.lema}.`} sinWhatsapp>
 	<div class="portada-fija">
-		<ObraPortada video={videos.portada}>
+		<ObraPortada video={videoDe('portada')}>
 			<p class="rotulo-servicios">{servicios.map((s) => s.nombre).join(' · ')}</p>
 			<h1 class="display titulo-portada"><span data-ed-doc="empresa" data-ed-campo="/lema">{empresa.lema}</span><span class="punto">.</span></h1>
 			<Fragment slot="pie">

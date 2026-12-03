@@ -1,0 +1,37 @@
+---
+// El texto de la política de privacidad (documento `privacidad`, bloque 6). Cada sección y cada párrafo va marcado para
+// el editor visual: el título y el párrafo se escriben en el lugar (`{empresa}` se ve tal cual mientras se edita); la
+// lista de secciones y la de párrafos se agregan, quitan y ordenan en el panel de la Bóveda.
+import { conEmpresa, DOC_PRIVACIDAD, privacidad } from '../data/privacidad';
+import { empresa } from '../data/empresa';
+---
+
+<div class="texto" data-ed-doc={DOC_PRIVACIDAD} data-ed-derivado="/secciones" data-ed-empresa={empresa.razonSocial}>
+	{
+		privacidad.secciones.map((s, i) => (
+			<>
+				<h2 data-ed-doc={DOC_PRIVACIDAD} data-ed-campo={`/secciones/${i}/titulo`}>{s.titulo}</h2>
+				{s.parrafos.map((p, j) => (
+					<p data-ed-doc={DOC_PRIVACIDAD} data-ed-derivado={`/secciones/${i}/parrafos/${j}`}>{conEmpresa(p)}</p>
+				))}
+			</>
+		))
+	}
+</div>
+
+<style>
+	.texto {
+		max-width: 44rem;
+	}
+	.texto h2 {
+		font-size: 1.35rem;
+		letter-spacing: -0.02em;
+		margin-top: 2.25rem;
+	}
+	.texto h2:first-child {
+		margin-top: 0;
+	}
+	.texto p {
+		color: var(--lols-gris);
+	}
+</style>

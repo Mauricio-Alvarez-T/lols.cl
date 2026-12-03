@@ -72,6 +72,12 @@ const mediosDe = (x, ruta = '') =>
 			? [[ruta, x]]
 			: Object.entries(x).flatMap(([k, v]) => mediosDe(v, `${ruta}/${k}`))
 		: [];
+const lugaresVideo = (s, ruta = '') =>
+	s && typeof s === 'object'
+		? s['x-formato'] === 'video'
+			? [ruta]
+			: Object.entries(s.properties ?? {}).flatMap(([k, v]) => lugaresVideo(v, `${ruta}/${k}`))
+		: [];
 for (const clave of claves) {
 	let datos;
 	try {
@@ -79,10 +85,13 @@ for (const clave of claves) {
 	} catch {
 		continue;
 	}
+	// Bloque 6: un medio de video (x-formato "video") lleva además su MP4; las dos WebP son su portada.
+	const videos = new Set(lugaresVideo(documentos[clave] ? z.toJSONSchema(documentos[clave]) : null));
 	for (const [ruta, m] of mediosDe(datos)) {
 		if (!m.archivo) continue;
-		for (const ancho of [800, 1600]) {
-			const f = `public/sitio/${clave}/${m.archivo}-${ancho}.webp`;
+		const archivos = [800, 1600].map((ancho) => `public/sitio/${clave}/${m.archivo}-${ancho}.webp`);
+		if (videos.has(ruta)) archivos.push(`public/sitio/${clave}/${m.archivo}.mp4`);
+		for (const f of archivos) {
 			if (!existsSync(f)) errores.push(`${DIR}/${clave}.json ${ruta}: falta ${f}`);
 		}
 		if (!m.alt.trim() || m.ancho < 1 || m.alto < 1) errores.push(`${DIR}/${clave}.json ${ruta}: foto sin descripción o sin medidas`);

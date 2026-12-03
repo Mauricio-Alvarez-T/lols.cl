@@ -13,10 +13,11 @@ import VideoFondo from './VideoFondo.astro';
 import Referencial from './Referencial.astro';
 import Foto from './Foto.astro';
 import { DOC_FOTOS, type Medio } from '../data/fotos';
-import type { ImagenReferencial, VideoReferencial } from '../data/referencia';
+import type { ImagenReferencial } from '../data/referencia';
+import type { VideoParaFondo } from '../data/videos';
 
 interface Props {
-	video?: VideoReferencial;
+	video?: VideoParaFondo;
 	imagen?: ImagenReferencial | { src: string; alt: string };
 	baja?: boolean; // páginas interiores: menos alto, para que el contenido asome antes
 	centrado?: boolean; // título, bajada y botones al medio

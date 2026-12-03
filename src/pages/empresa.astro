@@ -7,12 +7,12 @@ import Base from '../layouts/Base.astro';
 import Contacto from '../components/Contacto.astro';
 import { empresa, aniosTrayectoria } from '../data/empresa';
 import Equipamiento from '../components/Equipamiento.astro';
-import { videos } from '../data/referencia';
+import { videoDe } from '../data/videos';
 import ObraPortada from '../components/ObraPortada.astro';
 ---
 
 <Base title="Empresa" description={`Quiénes somos: ${empresa.razonSocial}.`}>
-	<ObraPortada video={videos.empresa}>
+	<ObraPortada video={videoDe('empresa')}>
 		<p class="etiqueta">Empresa</p>
 		<h1 class="display largo"><span data-ed-doc="empresa" data-ed-derivado="/directrices">{empresa.directrices.replace(/\.$/, '')}</span><span class="punto">.</span></h1>
 		<p class="bajada">

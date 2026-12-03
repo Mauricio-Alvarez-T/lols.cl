@@ -669,9 +669,58 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(new Set(textos(marcasDe(doc, 'cargos', '/grupos/en-obra/nombre')))).toEqual(new Set(['En terreno']));
 	});
 
+	it('bloque 6: privacidad — secciones y párrafos se rearman; el título que se escribe no se mueve; {empresa} → razón social', () => {
+		const doc = leer('privacidad/index.html');
+		const priv = JSON.parse(readFileSync('src/content/sitio/privacidad.json', 'utf8'));
+		const cont = marcasDe(doc, 'privacidad', '/secciones', 'data-ed-derivado')[0];
+		expect(cont.querySelectorAll(':scope > h2').length).toBe(priv.secciones.length);
+		expect(cont.querySelector(':scope > p')!.textContent).toBe(priv.secciones[0].parrafos[0].replace('{empresa}', empresaJson.razonSocial));
+		const titulo1 = marcasDe(doc, 'privacidad', '/secciones/1/titulo')[0];
+		priv.secciones[1].titulo = 'Qué datos pedimos';
+		priv.secciones.push({ titulo: 'Seguridad', parrafos: ['{empresa} protege sus datos.', 'Segundo párrafo.'] });
+		aplicarTextos(doc, { privacidad: priv }, titulo1);
+		expect(marcasDe(doc, 'privacidad', '/secciones/1/titulo')[0]).toBe(titulo1);
+		const ultima = priv.secciones.length - 1;
+		expect(textos(marcasDe(doc, 'privacidad', `/secciones/${ultima}/titulo`))).toEqual(['Seguridad']);
+		expect(textos(marcasDe(doc, 'privacidad', `/secciones/${ultima}/parrafos/0`, 'data-ed-derivado'))).toEqual([`${empresaJson.razonSocial} protege sus datos.`]);
+		priv.secciones = [priv.secciones[ultima]];
+		aplicarTextos(doc, { privacidad: priv });
+		expect(textos([...cont.children] as HTMLElement[])).toEqual(['Seguridad', `${empresaJson.razonSocial} protege sus datos.`, 'Segundo párrafo.']);
+	});
+
 	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
 		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
+	});
+});
+
+describe('videos del sitio (bloque 6)', async () => {
+	const { marcasDe } = await import('../src/scripts/editor/textos');
+	const { fotoEnMarco } = await import('../src/scripts/editor/aplicar');
+	const { videoDe } = await import('../src/data/videos');
+	const DONDE: Record<string, string> = { '/portada': 'index.html', '/empresa': 'empresa/index.html', '/trabaja': 'trabaja-con-nosotros/index.html' };
+
+	it('cada lugar de videos.json tiene su marca (un video con su portada) en su página', () => {
+		const lugares = Object.keys(JSON.parse(readFileSync('src/content/sitio/videos.json', 'utf8'))).map((k) => `/${k}`);
+		expect(lugares.sort()).toEqual(Object.keys(DONDE).sort());
+		for (const [campo, p] of Object.entries(DONDE)) {
+			const [marco] = marcasDe(leer(p), 'videos', campo, 'data-ed-derivado');
+			expect(marco, `${campo} en ${p}`).toBeDefined();
+			expect(marco.querySelector('video') && marco.querySelector('img.poster'), `${campo} en ${p}`).toBeTruthy();
+		}
+	});
+
+	it('la vista previa pone la portada nueva, deja el video quieto y oculta la etiqueta del stock', () => {
+		const [marco] = marcasDe(leer('index.html'), 'videos', '/portada', 'data-ed-derivado');
+		fotoEnMarco(marco, 'blob:https://nuevo.lols.cl/v1');
+		expect(marco.querySelector('img.poster')!.getAttribute('src')).toBe('blob:https://nuevo.lols.cl/v1');
+		expect(marco.hasAttribute('data-quieto')).toBe(true);
+		expect(marco.querySelector('video')!.hasAttribute('src')).toBe(false);
+		expect((marco.querySelector('.etiqueta-ref') as HTMLElement).hidden).toBe(true);
+	});
+
+	it('videoDe: vacío = el de stock (referencial); con archivo = el MP4 publicado y su portada', () => {
+		expect(videoDe('portada')).toMatchObject({ referencial: true, marca: '/portada', src720: expect.stringContaining('mixkit') });
 	});
 });
 
