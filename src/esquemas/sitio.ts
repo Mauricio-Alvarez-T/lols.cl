@@ -12,6 +12,7 @@
 //   - `title` es la etiqueta del campo en el panel de la Bóveda; `description`, la ayuda.
 //   - Lo que no es texto del sitio (navegación, pie, opciones de cotizar, íconos, PHP) queda en el código.
 import { z } from 'astro/zod';
+import { A_CARGO, estructura, type PreguntaBase } from '../data/postulacionesBase.ts';
 
 const LINEA = /^\S(?:[^\n\r]*\S)?$/;
 
@@ -211,6 +212,54 @@ export const esquemaEquipamiento = z
 	})
 	.meta({ title: 'Equipamiento' });
 
+// ─── Bloque 5: cargos de "Trabaja con nosotros" ───
+// La estructura (ids y valores, que valida el PHP) sale de src/data/postulacionesBase.ts; aquí solo los TEXTOS. El
+// esquema se arma desde esa estructura: un cargo, pregunta u opción nueva se agrega allá y aparece aquí sola.
+const opcionesDe = (p: PreguntaBase, titulo: string) =>
+	z.strictObject(Object.fromEntries(p.valores.map((v) => [v, texto(60, `Opción «${v}»`)]))).meta({ title: `Opciones: ${titulo}` });
+const preguntaDe = (p: PreguntaBase, titulo: string) =>
+	z.strictObject({ texto: texto(120, `Pregunta: ${titulo}`), opciones: opcionesDe(p, titulo) }).meta({ title: titulo });
+
+export const esquemaCargos = z
+	.strictObject({
+		revisadas: z.boolean().meta({
+			title: 'Preguntas revisadas por la jefatura',
+			description: 'Marcada: el formulario deja de mostrar el aviso [PENDIENTE] de las preguntas de ejemplo.',
+		}),
+		grupos: z
+			.strictObject(
+				Object.fromEntries(
+					estructura.map((g) => [
+						g.id,
+						z.strictObject({ nombre: texto(60, `Nombre del grupo «${g.etiqueta}»`), bajada: texto(200, `Bajada del grupo «${g.etiqueta}»`) }).meta({ title: `Grupo «${g.etiqueta}»` }),
+					]),
+				),
+			)
+			.meta({ title: 'Grupos' }),
+		aCargo: preguntaDe(A_CARGO, 'personas a cargo (todos los oficios de En obra)'),
+		cargos: z
+			.strictObject(
+				Object.fromEntries(
+					estructura.flatMap((g) =>
+						g.cargos.map((c) => [
+							c.id,
+							z
+								.strictObject({
+									nombre: texto(60, `Nombre del cargo «${c.etiqueta}»`),
+									...(g.conTexto ? { texto: texto(160, `Descripción de «${c.etiqueta}»`) } : {}),
+									...(c.preguntas.length
+										? { preguntas: z.strictObject(Object.fromEntries(c.preguntas.map((p) => [p.id, preguntaDe(p, `${c.etiqueta} · ${p.id}`)]))).meta({ title: `Preguntas de «${c.etiqueta}»` }) }
+										: {}),
+								})
+								.meta({ title: `Cargo «${c.etiqueta}»` }),
+						]),
+					),
+				),
+			)
+			.meta({ title: 'Cargos' }),
+	})
+	.meta({ title: 'Cargos (Trabaja con nosotros)' });
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
@@ -219,6 +268,7 @@ export const documentos = {
 	comun: esquemaComun,
 	paginas: esquemaPaginas,
 	equipamiento: esquemaEquipamiento,
+	cargos: esquemaCargos,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

@@ -8,8 +8,14 @@
 // muchos maestros no tienen. En profesionales el CV es obligatorio.
 //
 // Los cargos son los que nombró Marcos; las PREGUNTAS DE CADA CARGO SON DE EJEMPLO hasta que
-// las revise la jefatura (se muestran marcadas). El servidor valida las respuestas con estos
-// mismos datos (src/pages/api/cargos.json.ts → /api/cargos.json → public/api/postulacion.php).
+// las revise la jefatura (se muestran marcadas hasta que en la Bóveda se marque «revisadas»). El
+// servidor valida las respuestas con estos mismos datos (src/pages/api/cargos.json.ts →
+// /api/cargos.json → public/api/postulacion.php).
+//
+// Estructura (ids y valores) en src/data/postulacionesBase.ts; textos en src/content/sitio/cargos.json
+// (editables desde la Bóveda). Este archivo los junta y mantiene la API de siempre.
+import { A_CARGO, estructura, type PreguntaBase } from './postulacionesBase';
+import { cargar } from './sitio';
 
 /** [valor que se envía, texto que se ve] */
 export type Opcion = [valor: string, texto: string];
@@ -38,11 +44,6 @@ export interface Grupo {
 	cargos: Cargo[];
 }
 
-const siNo: Opcion[] = [
-	['si', 'Sí'],
-	['no', 'No'],
-];
-
 /** Pregunta de todos los cargos */
 export const aniosExperiencia: Opcion[] = [
 	['menos-1', 'Menos de 1 año'],
@@ -54,107 +55,32 @@ export const aniosExperiencia: Opcion[] = [
 
 // Preguntas simples, una o dos por cargo (Marcos, 09-10-2026: "más tranqui", como título y años
 // dirigiendo obras para el jefe de obra). En obra todos preguntan si ha tenido gente a cargo.
-const aCargo: Pregunta = {
-	id: 'a-cargo',
-	texto: '¿Ha tenido personas a cargo?',
-	opciones: [
-		['no', 'No'],
-		['hasta-5', 'Sí, hasta 5'],
-		['6-15', 'Sí, de 6 a 15'],
-		['mas-15', 'Sí, más de 15'],
-	],
-};
-const oficio = (id: string, nombre: string, ...otras: Pregunta[]): Cargo => ({ id, nombre, preguntas: [aCargo, ...otras] });
+const textos = cargar('cargos');
+/** false mientras la jefatura no revise las preguntas de ejemplo (el formulario las muestra marcadas). */
+export const preguntasRevisadas = textos.revisadas;
 
-export const grupos: Grupo[] = [
-	{
-		id: 'en-obra',
-		nombre: 'En obra',
-		bajada: 'Capataces, maestros y ayudantes. Si tiene CV, puede subirlo; no es obligatorio.',
-		cvObligatorio: false,
-		cargos: [
-			oficio('capataz', 'Capataz'),
-			oficio('carpintero', 'Carpintero'),
-			oficio('albanil', 'Albañil'),
-			oficio('enfierrador', 'Enfierrador'),
-			oficio('soldador', 'Soldador', { id: 'certificacion', texto: '¿Tiene certificación de soldadura?', opciones: siNo }),
-			oficio('electricista', 'Electricista', {
-				id: 'licencia-sec',
-				texto: '¿Tiene licencia SEC?',
-				opciones: [
-					['a', 'Clase A'],
-					['b', 'Clase B'],
-					['c', 'Clase C'],
-					['d', 'Clase D'],
-					['no', 'No tengo'],
-				],
-			}),
-			oficio('jornal', 'Jornal'),
-		],
-	},
-	{
-		id: 'profesionales',
-		nombre: 'Profesionales y oficina técnica',
-		bajada: 'Jefe de obra, prevencionista, arquitecto y administrativo. Suba su CV al postular.',
-		cvObligatorio: true,
-		cargos: [
-			{
-				id: 'jefe-de-obra',
-				nombre: 'Jefe de obra',
-				texto: 'Dirige la obra en terreno: avance, cuadrillas, calidad y seguridad.',
-				preguntas: [
-					{
-						id: 'titulo',
-						texto: '¿Qué título tiene?',
-						opciones: [
-							['constructor-civil', 'Constructor civil'],
-							['ingeniero-constructor', 'Ingeniero constructor'],
-							['arquitecto', 'Arquitecto'],
-							['otro', 'Otro'],
-						],
-					},
-					{
-						id: 'anios-dirigiendo',
-						texto: '¿Cuántos años ha dirigido obras?',
-						opciones: [
-							['menos-2', 'Menos de 2'],
-							['2-5', '2 a 5'],
-							['mas-5', 'Más de 5'],
-						],
-					},
-				],
-			},
-			{
-				id: 'prevencionista',
-				nombre: 'Prevencionista de riesgos',
-				texto: 'Seguridad en obra: charlas, inspecciones y documentos.',
-				preguntas: [
-					{
-						id: 'titulo',
-						texto: '¿Qué título tiene?',
-						opciones: [
-							['tecnico', 'Técnico en prevención'],
-							['ingeniero', 'Ingeniero en prevención'],
-							['otro', 'Otro'],
-						],
-					},
-				],
-			},
-			{
-				id: 'arquitecto',
-				nombre: 'Arquitecto',
-				texto: 'Proyectos, planos y permisos municipales.',
-				preguntas: [{ id: 'obras', texto: '¿Ha trabajado en obras de construcción?', opciones: siNo }],
-			},
-			{
-				id: 'administrativo',
-				nombre: 'Administrativo',
-				texto: 'Bodega, documentos de obra y control de asistencia.',
-				preguntas: [{ id: 'constructora', texto: '¿Ha trabajado antes en una constructora?', opciones: siNo }],
-			},
-		],
-	},
-];
+const pregunta = (b: PreguntaBase, t: { texto: string; opciones: Record<string, string> }): Pregunta => ({
+	id: b.id,
+	texto: t.texto,
+	opciones: b.valores.map((v): Opcion => [v, t.opciones[v]]),
+	...(b.varias ? { varias: true } : {}),
+});
+
+export const grupos: Grupo[] = estructura.map((g) => ({
+	id: g.id,
+	nombre: textos.grupos[g.id].nombre,
+	bajada: textos.grupos[g.id].bajada,
+	cvObligatorio: g.cvObligatorio,
+	cargos: g.cargos.map((c): Cargo => {
+		const t = textos.cargos[c.id] as { nombre: string; texto?: string; preguntas?: Record<string, { texto: string; opciones: Record<string, string> }> };
+		return {
+			id: c.id,
+			nombre: t.nombre,
+			...(t.texto !== undefined ? { texto: t.texto } : {}),
+			preguntas: [...(g.conACargo ? [pregunta(A_CARGO, textos.aCargo)] : []), ...c.preguntas.map((p) => pregunta(p, t.preguntas![p.id]))],
+		};
+	}),
+}));
 
 /** nombre del campo de una pregunta en el formulario */
 export const campoPregunta = (cargo: Cargo, p: Pregunta) => `p-${cargo.id}-${p.id}${p.varias ? '[]' : ''}`;

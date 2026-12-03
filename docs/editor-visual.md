@@ -214,7 +214,7 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`, `cargos`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
@@ -232,6 +232,11 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 | `comun` | `contacto` (título de la franja de contacto cuando la página no trae uno propio); `proceso` (4 pasos: `titulo`, `texto`) | franja de contacto; «Qué pasa después» en Cotizar |
 | `paginas` | `proyectos`, `servicios` (`titulo`, `bajada`); `contacto` (`titulo`); `cotizar` (`titulo`, `bajada`); `trabaja` (`titulo`, `bajada`, `motivos` ×2); `error404` (`titulo`, `bajada`) | encabezado de cada página |
 | `equipamiento` | `titulo`; `categorias.<clave>` (`alzaprimas`, `moldajes`, `andamios`, `maquinaria`, `vehiculos`, `seguridad`): `titulo`, `items` (lista de 1 a 15 textos); `andamios.tipos` (3: `nombre`, `texto`) | página Empresa |
+| `cargos` | `revisadas` (sí/no: quita el [PENDIENTE] de las preguntas de ejemplo); `grupos.<id>` (`nombre`, `bajada`); `aCargo` (pregunta compartida de En obra: `texto`, `opciones.<valor>`); `cargos.<id>` (`nombre`, `texto` en profesionales, `preguntas.<id>` con `texto` y `opciones.<valor>`) | Trabaja con nosotros; también `/api/cargos.json` (lo que valida el PHP) |
+
+**Cargos** (bloque 5): la ESTRUCTURA (ids de grupos, cargos y preguntas, y el valor de cada opción, que valida
+`public/api/postulacion.php`) queda en `src/data/postulacionesBase.ts` y el esquema de `cargos` se arma desde ahí; la
+Bóveda solo cambia textos. Un cargo, pregunta u opción nueva se agrega en `postulacionesBase.ts` y en `cargos.json`.
 
 **Listas** (bloque 4): un arreglo de textos de largo variable (`items` + `minItems`/`maxItems` en el esquema). Cada
 `<li>` lleva `data-ed-campo` con su índice (se escribe en el lugar) y la lista entera `data-ed-derivado` (se agrega,
