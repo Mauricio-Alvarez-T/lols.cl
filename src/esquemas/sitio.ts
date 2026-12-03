@@ -322,6 +322,30 @@ export const esquemaFotos = z
 
 export type Medio = z.infer<ReturnType<typeof medio>>;
 
+// ─── Bloque 6: videos del sitio ───
+// Los tres videos de fondo (portada, Empresa, Trabaja con nosotros). Misma forma que una foto: la Bóveda recibe un MP4
+// H.264, le saca el audio y los datos del teléfono sin recomprimirlo, y publica public/sitio/videos/<archivo>.mp4 más su
+// portada (un cuadro del video) como <archivo>-<800|1600>.webp. `ancho`/`alto` son los del video (como se ve).
+// `archivo` vacío = el video de stock referencial (src/data/referencia.ts), que no puede salir a lols.cl.
+const video = (titulo: string, ayuda: string) =>
+	z
+		.strictObject({
+			archivo: z.string().regex(ARCHIVO_MEDIO).meta({ title: 'Archivo publicado' }),
+			alt: z.string().max(200).meta({ title: 'Qué se ve en el video' }),
+			ancho: z.int().min(0).max(4000).meta({ title: 'Ancho (px)' }),
+			alto: z.int().min(0).max(4000).meta({ title: 'Alto (px)' }),
+		})
+		.meta({ title: titulo, description: ayuda, 'x-formato': 'video', 'x-ancho-min': 1280 });
+const AYUDA_VIDEO = 'MP4 de 2 a 60 segundos, de al menos 1280 px de ancho y hasta 5 MB, sin sonido (la Bóveda le saca el audio).';
+export const esquemaVideos = z
+	.strictObject({
+		portada: video('Video de la portada', `El fondo de la primera pantalla de Inicio. ${AYUDA_VIDEO}`),
+		empresa: video('Video de Empresa', `El fondo de arriba de la página Empresa. ${AYUDA_VIDEO}`),
+		trabaja: video('Video de Trabaja con nosotros', `El fondo de arriba de Trabaja con nosotros. ${AYUDA_VIDEO}`),
+	})
+	.meta({ title: 'Videos del sitio' });
+export type MedioVideo = z.infer<ReturnType<typeof video>>;
+
 // ─── Bloque 6: política de privacidad ───
 // Todo el documento es de administración (es texto legal). Las secciones son una LISTA DE OBJETOS (título + párrafos):
 // se agregan, quitan y ordenan en la Bóveda. Cada párrafo es una línea; `{empresa}` se reemplaza por la razón social del
@@ -370,6 +394,7 @@ export const documentos = {
 	cargos: esquemaCargos,
 	fotos: esquemaFotos,
 	privacidad: esquemaPrivacidad,
+	videos: esquemaVideos,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

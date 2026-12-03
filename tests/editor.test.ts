@@ -694,6 +694,36 @@ describe('textos del sitio (etapa B)', async () => {
 	});
 });
 
+describe('videos del sitio (bloque 6)', async () => {
+	const { marcasDe } = await import('../src/scripts/editor/textos');
+	const { fotoEnMarco } = await import('../src/scripts/editor/aplicar');
+	const { videoDe } = await import('../src/data/videos');
+	const DONDE: Record<string, string> = { '/portada': 'index.html', '/empresa': 'empresa/index.html', '/trabaja': 'trabaja-con-nosotros/index.html' };
+
+	it('cada lugar de videos.json tiene su marca (un video con su portada) en su página', () => {
+		const lugares = Object.keys(JSON.parse(readFileSync('src/content/sitio/videos.json', 'utf8'))).map((k) => `/${k}`);
+		expect(lugares.sort()).toEqual(Object.keys(DONDE).sort());
+		for (const [campo, p] of Object.entries(DONDE)) {
+			const [marco] = marcasDe(leer(p), 'videos', campo, 'data-ed-derivado');
+			expect(marco, `${campo} en ${p}`).toBeDefined();
+			expect(marco.querySelector('video') && marco.querySelector('img.poster'), `${campo} en ${p}`).toBeTruthy();
+		}
+	});
+
+	it('la vista previa pone la portada nueva, deja el video quieto y oculta la etiqueta del stock', () => {
+		const [marco] = marcasDe(leer('index.html'), 'videos', '/portada', 'data-ed-derivado');
+		fotoEnMarco(marco, 'blob:https://nuevo.lols.cl/v1');
+		expect(marco.querySelector('img.poster')!.getAttribute('src')).toBe('blob:https://nuevo.lols.cl/v1');
+		expect(marco.hasAttribute('data-quieto')).toBe(true);
+		expect(marco.querySelector('video')!.hasAttribute('src')).toBe(false);
+		expect((marco.querySelector('.etiqueta-ref') as HTMLElement).hidden).toBe(true);
+	});
+
+	it('videoDe: vacío = el de stock (referencial); con archivo = el MP4 publicado y su portada', () => {
+		expect(videoDe('portada')).toMatchObject({ referencial: true, marca: '/portada', src720: expect.stringContaining('mixkit') });
+	});
+});
+
 describe('fotos del sitio (bloque 3a)', async () => {
 	const { marcasDe } = await import('../src/scripts/editor/textos');
 	const { fotoEnMarco } = await import('../src/scripts/editor/aplicar');

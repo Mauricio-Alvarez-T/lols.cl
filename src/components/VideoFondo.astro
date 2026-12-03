@@ -1,15 +1,17 @@
 ---
-// Video de stock (src/data/referencia.ts) con las prácticas de docs/investigacion-secciones.md:
+// Video de fondo: el que se sube desde la Bóveda (src/data/videos.ts, bloque 6) o, mientras no haya, el de stock
+// referencial (src/data/referencia.ts). Con las prácticas de docs/investigacion-secciones.md:
 //   modo "fondo": loop decorativo, sin sonido. El poster es lo que carga primero (LCP); el
 //     video se pide recién cuando la página terminó de cargar y el bloque está en pantalla,
 //     se pausa al salir de ella y tiene botón de pausa (WCAG 2.2.2). Con "reducir movimiento"
 //     o ahorro de datos se queda en el poster. En celular usa la versión 360p.
 //   modo "clic": poster con botón de reproducir; el video solo se descarga si la persona lo pide.
-// Es contenido referencial: el build de producción falla mientras quede alguno.
-import type { VideoReferencial } from '../data/referencia';
+// El referencial lleva su etiqueta y el build de producción falla mientras quede alguno.
+// Con `video.marca`, el marco queda marcado para el editor visual (data-ed-doc="videos" + data-ed-derivado).
+import { DOC_VIDEOS, type VideoParaFondo } from '../data/videos';
 
 interface Props {
-	video: VideoReferencial;
+	video: VideoParaFondo;
 	modo?: 'fondo' | 'clic';
 	clase?: string;
 	eager?: boolean; // poster con prioridad alta (cuando está arriba en la página)
@@ -17,16 +19,25 @@ interface Props {
 }
 const { video, modo = 'fondo', clase, eager = false, etiqueta = 'Ver video' } = Astro.props;
 
-if (Astro.site?.hostname === 'lols.cl') {
+if (video.referencial && Astro.site?.hostname === 'lols.cl') {
 	throw new Error(`Video referencial sin reemplazar en ${Astro.url.pathname}: ${video.src720}`);
 }
 const decorativo = modo === 'fondo';
 ---
 
-<div class:list={['video marco', clase]} data-video={modo} data-src720={video.src720} data-src360={video.src360}>
+<div
+	class:list={['video marco', clase]}
+	data-video={modo}
+	data-src720={video.src720}
+	data-src360={video.src360}
+	data-ed-doc={video.marca ? DOC_VIDEOS : undefined}
+	data-ed-derivado={video.marca}
+>
 	<img
 		class="poster"
 		src={video.poster}
+		srcset={video.posterSrcset}
+		sizes={video.posterSrcset ? '100vw' : undefined}
 		alt={decorativo ? '' : video.alt}
 		loading={eager ? 'eager' : 'lazy'}
 		fetchpriority={eager ? 'high' : undefined}
@@ -45,7 +56,7 @@ const decorativo = modo === 'fondo';
 			</button>
 		)
 	}
-	<span class="etiqueta-ref">Video referencial · Mixkit</span>
+	{video.referencial && <span class="etiqueta-ref">Video referencial · Mixkit</span>}
 </div>
 
 <script>
@@ -101,6 +112,8 @@ const decorativo = modo === 'fondo';
 		cuandoCargue(() => {
 			const obs = new IntersectionObserver(
 				([e]) => {
+					// El editor visual muestra la portada de un video recién aprobado (aplicar.ts, fotoEnMarco): quieto.
+					if (cont.hasAttribute('data-quieto')) return;
 					if (e.isIntersecting) {
 						if (!video.src) {
 							video.src = fuente(cont);

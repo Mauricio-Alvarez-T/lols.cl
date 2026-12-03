@@ -577,6 +577,16 @@ export function fotoEnMarco(marco: Element, url: string) {
 	img.removeAttribute('srcset');
 	img.removeAttribute('sizes');
 	img.setAttribute('src', url);
+	// Un video de fondo (bloque 6): se muestra su portada nueva, quieta (VideoFondo no vuelve a cargar el de antes).
+	const video = marco.querySelector('video');
+	if (video) {
+		marco.setAttribute('data-quieto', '');
+		video.pause();
+		video.removeAttribute('src');
+		video.load();
+		marco.classList.remove('reproduciendo');
+		for (const b of marco.querySelectorAll<HTMLElement>('.pausa')) b.hidden = true;
+	}
 	// La etiqueta «Imagen referencial» ya no corresponde.
 	for (const etiqueta of marco.querySelectorAll('.etiqueta-ref')) ocultar(etiqueta, true);
 }

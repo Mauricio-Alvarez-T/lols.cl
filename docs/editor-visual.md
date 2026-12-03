@@ -214,7 +214,7 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`, `cargos`, `fotos`, `privacidad`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`, `cargos`, `fotos`, `privacidad`, `videos`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
@@ -235,6 +235,7 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 | `cargos` | `revisadas` (sí/no: quita el [PENDIENTE] de las preguntas de ejemplo); `grupos.<id>` (`nombre`, `bajada`); `aCargo` (pregunta compartida de En obra: `texto`, `opciones.<valor>`); `cargos.<id>` (`nombre`, `texto` en profesionales, `preguntas.<id>` con `texto` y `opciones.<valor>`) | Trabaja con nosotros; también `/api/cargos.json` (lo que valida el PHP) |
 
 | `privacidad` | todo solo administrar: `revisada` (sí/no: quita el [PENDIENTE] de la página y la deja salir a lols.cl); `secciones` (lista de 1 a 20 objetos: `titulo`, `parrafos` = lista de 1 a 8 textos de hasta 1.500 caracteres) | Política de privacidad |
+| `videos` | `portada`, `empresa`, `trabaja`: medios de video (`x-formato: "video"`, `x-ancho-min: 1280`), los escribe la Bóveda al publicar un video aprobado | Videos de fondo (Inicio, Empresa, Trabaja con nosotros) |
 
 **Privacidad** (bloque 6): es texto legal, así que el documento entero lleva `x-permiso: "administrar"` y mientras
 `revisada` sea `false` la página va dentro de `<Pendiente bloque>` (el build de lols.cl falla). Es la primera **lista de
@@ -243,6 +244,15 @@ objetos** del contrato (`items` con un objeto): la Bóveda agrega, quita y orden
 "/secciones/<i>/parrafos/<j>"`, porque `{empresa}` en un párrafo se reemplaza por la razón social de `empresa` (el
 esquema no acepta otras llaves); el contenedor lleva `data-ed-derivado="/secciones"` y `data-ed-empresa` con la razón
 social, y el puente rearma `<h2>`/`<p>` clonando los del build (`textos.ts` → `ponerSecciones`).
+
+**Videos** (bloque 6, documento `videos`): misma forma que una foto del sitio (`{ archivo, alt, ancho, alto }`), con
+`x-formato: "video"`. La Bóveda recibe un MP4 H.264 de 2 a 60 s y ≥ 1280 px, le saca el audio, el GPS y los datos del
+teléfono **sin recomprimir** (el hosting no tiene ffmpeg), exige ≤ 5 MB y publica `public/sitio/videos/<archivo>.mp4`
+más su portada (un cuadro del video que elige quien sube) como `<archivo>-<800|1600>.webp`. `verificar-contenido.mjs`
+exige los tres archivos. Con `archivo` vacío, `src/data/videos.ts` → `videoDe()` entrega el video de stock referencial
+(con etiqueta; el build de lols.cl falla). El marco de `VideoFondo` lleva `data-ed-doc="videos"` +
+`data-ed-derivado="/<lugar>"`; la vista previa (`fotoEnMarco`) pone la portada nueva y deja el video quieto
+(`data-quieto`). «No se reconoce a nadie» no aplica a los videos (dueño, 03-12-2026).
 
 **Cargos** (bloque 5): la ESTRUCTURA (ids de grupos, cargos y preguntas, y el valor de cada opción, que valida
 `public/api/postulacion.php`) queda en `src/data/postulacionesBase.ts` y el esquema de `cargos` se arma desde ahí; la

@@ -9,14 +9,14 @@ import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
 import ObraPortada from '../components/ObraPortada.astro';
 import FormularioPostulacion from '../components/FormularioPostulacion.astro';
-import { videos } from '../data/referencia';
+import { videoDe } from '../data/videos';
 import { ejemplosTrabaja as ej } from '../data/ejemplos';
 import { cargar } from '../data/sitio';
 const pagina = cargar('paginas').trabaja;
 ---
 
 <Base title="Trabaja con nosotros" description="Súmate al equipo de LOLS Ingeniería.">
-	<ObraPortada video={videos.trabaja}>
+	<ObraPortada video={videoDe('trabaja')}>
 		<p class="etiqueta">Trabaja con nosotros</p>
 		<h1 class="display"><span data-ed-doc="paginas" data-ed-campo="/trabaja/titulo">{pagina.titulo}</span><span class="punto">.</span></h1>
 		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/trabaja/bajada">{pagina.bajada || <Pendiente texto="frase para postulantes">{ej.bajada}</Pendiente>}</p>
