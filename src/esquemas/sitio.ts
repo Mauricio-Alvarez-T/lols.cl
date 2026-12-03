@@ -322,6 +322,43 @@ export const esquemaFotos = z
 
 export type Medio = z.infer<ReturnType<typeof medio>>;
 
+// ─── Bloque 6: política de privacidad ───
+// Todo el documento es de administración (es texto legal). Las secciones son una LISTA DE OBJETOS (título + párrafos):
+// se agregan, quitan y ordenan en la Bóveda. Cada párrafo es una línea; `{empresa}` se reemplaza por la razón social del
+// documento `empresa` (así no se copia el dato legal en dos lugares). Mientras `revisada` sea false, la página va marcada
+// [PENDIENTE] y el build de lols.cl falla: la publica en el dominio real recién quien vea lo legal.
+const PARRAFO = /^(?:[^\s{}]|\{empresa\})(?:(?:[^\n\r{}]|\{empresa\})*(?:[^\s{}]|\{empresa\}))?$/;
+const parrafo = z
+	.string()
+	.min(1)
+	.max(1500)
+	.regex(PARRAFO)
+	.meta({ title: 'Párrafo', 'x-formato': 'linea' });
+const seccionPrivacidad = z
+	.strictObject({
+		titulo: texto(100, 'Título de la sección'),
+		parrafos: z
+			.array(parrafo)
+			.min(1)
+			.max(8)
+			.meta({ title: 'Párrafos', description: 'Escribe {empresa} donde va la razón social: el sitio pone la de «Datos de la empresa».' }),
+	})
+	.meta({ title: 'Sección' });
+
+export const esquemaPrivacidad = z
+	.strictObject({
+		revisada: admin(
+			z.boolean().meta({
+				title: 'Texto revisado por quien ve lo legal',
+				description: 'Marcada: la página deja de mostrarse como borrador [PENDIENTE] y puede salir a lols.cl.',
+			}),
+		),
+		secciones: admin(z.array(seccionPrivacidad).min(1).max(20).meta({ title: 'Secciones' })),
+	})
+	.meta({ title: 'Política de privacidad' });
+
+export type Privacidad = z.infer<typeof esquemaPrivacidad>;
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
@@ -332,6 +369,7 @@ export const documentos = {
 	equipamiento: esquemaEquipamiento,
 	cargos: esquemaCargos,
 	fotos: esquemaFotos,
+	privacidad: esquemaPrivacidad,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

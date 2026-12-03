@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
-import { empresa } from '../data/empresa';
+import TextoPrivacidad from '../components/TextoPrivacidad.astro';
+import { privacidad } from '../data/privacidad';
 import ObraPortada from '../components/ObraPortada.astro';
 import { fotos } from '../data/fotos';
 import { bandas } from '../data/referencia';
@@ -13,54 +14,14 @@ import { bandas } from '../data/referencia';
 	</ObraPortada>
 
 	<section class="seccion contenedor">
-		<Pendiente
-			bloque
-			texto="texto legal definitivo (Ley 21.719, vigente desde el 1-dic-2026). Este es un esquema de ejemplo: lo revisa y aprueba quien vea lo legal."
-		>
-			<div class="texto">
-				<h2>Quién es responsable de sus datos</h2>
-				<p>{empresa.razonSocial} es responsable de los datos personales que usted entrega a través de este sitio.</p>
-
-				<h2>Qué datos recogemos</h2>
-				<p>
-					Solo los que usted entrega en el formulario de contacto: nombre, empresa, correo, teléfono, los datos de
-					su proyecto (servicio, dirección, superficie, tipo de terreno, etapa y fecha de inicio), su mensaje y
-					las fotos o planos que adjunte. Si postula a un trabajo, los datos de su postulación: nombre, teléfono,
-					correo, comuna, experiencia, sus respuestas sobre el cargo y su CV.
-				</p>
-
-				<h2>Para qué los usamos</h2>
-				<p>
-					Para responder su solicitud y, si corresponde, preparar una cotización; y, en las postulaciones, solo para
-					nuestros procesos de selección de personal. No los usamos para otros fines ni los compartimos con terceros.
-				</p>
-
-				<h2>Cuánto tiempo los guardamos</h2>
-				<p>Mientras dure la gestión de su solicitud y el plazo que exija la ley. Luego se eliminan.</p>
-
-				<h2>Sus derechos</h2>
-				<p>
-					Puede pedir acceso, rectificación, supresión u oposición al uso de sus datos, y la portabilidad de estos,
-					escribiendo a nuestro correo de contacto.
-				</p>
-			</div>
-		</Pendiente>
+		{
+			privacidad.revisada ? (
+				<TextoPrivacidad />
+			) : (
+				<Pendiente bloque texto="texto legal definitivo (Ley 21.719, vigente desde el 1-dic-2026). Este es un esquema de ejemplo: lo revisa y aprueba quien vea lo legal.">
+					<TextoPrivacidad />
+				</Pendiente>
+			)
+		}
 	</section>
 </Base>
-
-<style>
-	.texto {
-		max-width: 44rem;
-	}
-	.texto h2 {
-		font-size: 1.35rem;
-		letter-spacing: -0.02em;
-		margin-top: 2.25rem;
-	}
-	.texto h2:first-child {
-		margin-top: 0;
-	}
-	.texto p {
-		color: var(--lols-gris);
-	}
-</style>

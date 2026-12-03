@@ -214,7 +214,7 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`, `cargos`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`, `equipamiento`, `cargos`, `fotos`, `privacidad`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
@@ -233,6 +233,16 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 | `paginas` | `proyectos`, `servicios` (`titulo`, `bajada`); `contacto` (`titulo`); `cotizar` (`titulo`, `bajada`); `trabaja` (`titulo`, `bajada`, `motivos` ×2); `error404` (`titulo`, `bajada`) | encabezado de cada página |
 | `equipamiento` | `titulo`; `categorias.<clave>` (`alzaprimas`, `moldajes`, `andamios`, `maquinaria`, `vehiculos`, `seguridad`): `titulo`, `items` (lista de 1 a 15 textos); `andamios.tipos` (3: `nombre`, `texto`) | página Empresa |
 | `cargos` | `revisadas` (sí/no: quita el [PENDIENTE] de las preguntas de ejemplo); `grupos.<id>` (`nombre`, `bajada`); `aCargo` (pregunta compartida de En obra: `texto`, `opciones.<valor>`); `cargos.<id>` (`nombre`, `texto` en profesionales, `preguntas.<id>` con `texto` y `opciones.<valor>`) | Trabaja con nosotros; también `/api/cargos.json` (lo que valida el PHP) |
+
+| `privacidad` | todo solo administrar: `revisada` (sí/no: quita el [PENDIENTE] de la página y la deja salir a lols.cl); `secciones` (lista de 1 a 20 objetos: `titulo`, `parrafos` = lista de 1 a 8 textos de hasta 1.500 caracteres) | Política de privacidad |
+
+**Privacidad** (bloque 6): es texto legal, así que el documento entero lleva `x-permiso: "administrar"` y mientras
+`revisada` sea `false` la página va dentro de `<Pendiente bloque>` (el build de lols.cl falla). Es la primera **lista de
+objetos** del contrato (`items` con un objeto): la Bóveda agrega, quita y ordena secciones y párrafos en el panel. Cada
+`<h2>` lleva `data-ed-campo="/secciones/<i>/titulo"` (en el lugar); cada `<p>`, `data-ed-derivado=
+"/secciones/<i>/parrafos/<j>"`, porque `{empresa}` en un párrafo se reemplaza por la razón social de `empresa` (el
+esquema no acepta otras llaves); el contenedor lleva `data-ed-derivado="/secciones"` y `data-ed-empresa` con la razón
+social, y el puente rearma `<h2>`/`<p>` clonando los del build (`textos.ts` → `ponerSecciones`).
 
 **Cargos** (bloque 5): la ESTRUCTURA (ids de grupos, cargos y preguntas, y el valor de cada opción, que valida
 `public/api/postulacion.php`) queda en `src/data/postulacionesBase.ts` y el esquema de `cargos` se arma desde ahí; la

@@ -65,6 +65,15 @@ export function ponerDerivado(el: HTMLElement, doc: string, puntero: string, dat
 		for (const sobra of actuales.slice(v.length)) sobra.remove();
 		return true;
 	}
+	// Bloque 6: las secciones de la política de privacidad (lista de objetos). Un <h2> por sección (título, en el lugar) y
+	// un <p> por párrafo (derivado: `{empresa}` → la razón social que el build dejó en data-ed-empresa), clonando los del
+	// build. Lo que ya está se reusa tal cual: el título que se está escribiendo no se mueve ni pierde el foco.
+	if (doc === 'privacidad' && puntero === '/secciones' && Array.isArray(v)) return ponerSecciones(el, doc, v);
+	if (doc === 'privacidad' && /^\/secciones\/\d+\/parrafos\/\d+$/.test(puntero) && typeof v === 'string') {
+		const t = conEmpresa(v, el.closest('[data-ed-empresa]'));
+		if (el.textContent !== t) el.textContent = t;
+		return true;
+	}
 	if (doc === 'inicio' && /^\/manifiesto\/\d+$/.test(puntero) && v && typeof v === 'object') {
 		const { texto, resalte } = v as { texto?: unknown; resalte?: unknown };
 		if (typeof texto !== 'string') return false;
@@ -109,6 +118,37 @@ export function ponerDerivado(el: HTMLElement, doc: string, puntero: string, dat
 		return true;
 	}
 	return false;
+}
+
+const conEmpresa = (texto: string, cont: Element | null) => texto.replaceAll('{empresa}', cont?.getAttribute('data-ed-empresa') ?? '{empresa}');
+
+function ponerSecciones(el: HTMLElement, doc: string, secciones: unknown[]): boolean {
+	const moldeH = el.querySelector(':scope > h2');
+	const moldeP = el.querySelector(':scope > p');
+	if (!moldeH || !moldeP) return false;
+	const actuales = [...el.children] as HTMLElement[];
+	const previos = new Map(actuales.map((e) => [`${e.tagName}|${e.getAttribute('data-ed-campo') ?? e.getAttribute('data-ed-derivado')}`, e]));
+	const nodo = (molde: Element, atributo: 'data-ed-campo' | 'data-ed-derivado', p: string, texto: string) => {
+		let e = previos.get(`${molde.tagName}|${p}`);
+		if (!e) {
+			e = molde.cloneNode(false) as HTMLElement;
+			e.removeAttribute('contenteditable');
+			e.setAttribute('data-ed-doc', doc);
+			e.setAttribute(atributo, p);
+		}
+		if (e.textContent !== texto) e.textContent = texto;
+		return e;
+	};
+	const nuevos: HTMLElement[] = [];
+	secciones.forEach((sec, i) => {
+		const { titulo, parrafos } = (sec ?? {}) as { titulo?: unknown; parrafos?: unknown };
+		nuevos.push(nodo(moldeH, 'data-ed-campo', `/secciones/${i}/titulo`, typeof titulo === 'string' ? titulo : ''));
+		(Array.isArray(parrafos) ? parrafos : []).forEach((par, j) =>
+			nuevos.push(nodo(moldeP, 'data-ed-derivado', `/secciones/${i}/parrafos/${j}`, conEmpresa(typeof par === 'string' ? par : '', el))),
+		);
+	});
+	if (nuevos.length !== actuales.length || nuevos.some((e, k) => e !== actuales[k])) el.replaceChildren(...nuevos);
+	return true;
 }
 
 /**

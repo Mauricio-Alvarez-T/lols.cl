@@ -669,6 +669,25 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(new Set(textos(marcasDe(doc, 'cargos', '/grupos/en-obra/nombre')))).toEqual(new Set(['En terreno']));
 	});
 
+	it('bloque 6: privacidad — secciones y párrafos se rearman; el título que se escribe no se mueve; {empresa} → razón social', () => {
+		const doc = leer('privacidad/index.html');
+		const priv = JSON.parse(readFileSync('src/content/sitio/privacidad.json', 'utf8'));
+		const cont = marcasDe(doc, 'privacidad', '/secciones', 'data-ed-derivado')[0];
+		expect(cont.querySelectorAll(':scope > h2').length).toBe(priv.secciones.length);
+		expect(cont.querySelector(':scope > p')!.textContent).toBe(priv.secciones[0].parrafos[0].replace('{empresa}', empresaJson.razonSocial));
+		const titulo1 = marcasDe(doc, 'privacidad', '/secciones/1/titulo')[0];
+		priv.secciones[1].titulo = 'Qué datos pedimos';
+		priv.secciones.push({ titulo: 'Seguridad', parrafos: ['{empresa} protege sus datos.', 'Segundo párrafo.'] });
+		aplicarTextos(doc, { privacidad: priv }, titulo1);
+		expect(marcasDe(doc, 'privacidad', '/secciones/1/titulo')[0]).toBe(titulo1);
+		const ultima = priv.secciones.length - 1;
+		expect(textos(marcasDe(doc, 'privacidad', `/secciones/${ultima}/titulo`))).toEqual(['Seguridad']);
+		expect(textos(marcasDe(doc, 'privacidad', `/secciones/${ultima}/parrafos/0`, 'data-ed-derivado'))).toEqual([`${empresaJson.razonSocial} protege sus datos.`]);
+		priv.secciones = [priv.secciones[ultima]];
+		aplicarTextos(doc, { privacidad: priv });
+		expect(textos([...cont.children] as HTMLElement[])).toEqual(['Seguridad', `${empresaJson.razonSocial} protege sus datos.`, 'Segundo párrafo.']);
+	});
+
 	it('partirResalte: sin verde si la parte no aparece tal cual', () => {
 		expect(partirResalte('Desde 1995, en Santiago.', '1995')).toEqual({ antes: 'Desde ', resalte: '1995', despues: ', en Santiago.' });
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
