@@ -11,13 +11,15 @@ import ObraPortada from '../components/ObraPortada.astro';
 import FormularioPostulacion from '../components/FormularioPostulacion.astro';
 import { videos } from '../data/referencia';
 import { ejemplosTrabaja as ej } from '../data/ejemplos';
+import { cargar } from '../data/sitio';
+const pagina = cargar('paginas').trabaja;
 ---
 
 <Base title="Trabaja con nosotros" description="Súmate al equipo de LOLS Ingeniería.">
 	<ObraPortada video={videos.trabaja}>
 		<p class="etiqueta">Trabaja con nosotros</p>
-		<h1 class="display">Construye con nosotros<span class="punto">.</span></h1>
-		<p class="bajada"><Pendiente texto="frase para postulantes">{ej.bajada}</Pendiente></p>
+		<h1 class="display"><span data-ed-doc="paginas" data-ed-campo="/trabaja/titulo">{pagina.titulo}</span><span class="punto">.</span></h1>
+		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/trabaja/bajada">{pagina.bajada || <Pendiente texto="frase para postulantes">{ej.bajada}</Pendiente>}</p>
 		<p class="canales"><a class="boton" href="#postular">Postular y subir mi CV</a></p>
 	</ObraPortada>
 
@@ -35,10 +37,10 @@ import { ejemplosTrabaja as ej } from '../data/ejemplos';
 		<div class="cabecera"><h2>Lo que ofrecemos</h2></div>
 		<div class="motivos">
 			{
-				ej.motivos.map((m) => (
+				ej.motivos.map((m, i) => (
 					<div>
-						<h3><Pendiente texto="beneficio real">{m.titulo}</Pendiente></h3>
-						<p><Pendiente texto="descripción del beneficio">{m.texto}</Pendiente></p>
+						<h3 data-ed-doc="paginas" data-ed-campo={`/trabaja/motivos/${i}/titulo`}>{pagina.motivos[i].titulo || <Pendiente texto="beneficio real">{m.titulo}</Pendiente>}</h3>
+						<p data-ed-doc="paginas" data-ed-campo={`/trabaja/motivos/${i}/texto`}>{pagina.motivos[i].texto || <Pendiente texto="descripción del beneficio">{m.texto}</Pendiente>}</p>
 					</div>
 				))
 			}

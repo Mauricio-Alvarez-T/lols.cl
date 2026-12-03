@@ -3,6 +3,9 @@
 // lo que más valora un comprador B2B cuando no hay precios publicados (NN/G, B2B usability).
 import Pendiente from './Pendiente.astro';
 import { ejemploProceso } from '../data/ejemplos';
+import { cargar } from '../data/sitio';
+// Los pasos se editan desde la Bóveda (src/content/sitio/comun.json); vacío = pendiente con el ejemplo de siempre.
+const pasos = cargar('comun').proceso;
 
 interface Props {
 	titulo?: string;
@@ -20,11 +23,11 @@ const { titulo = 'Cómo trabajamos', compacto = false } = Astro.props;
 					<span class="numero" aria-hidden="true">
 						{String(i + 1).padStart(2, '0')}
 					</span>
-					<h3>
-						<Pendiente texto="paso del proceso (confirmar)">{p.titulo}</Pendiente>
+					<h3 data-ed-doc="comun" data-ed-campo={`/proceso/${i}/titulo`}>
+						{pasos[i].titulo || <Pendiente texto="paso del proceso (confirmar)">{p.titulo}</Pendiente>}
 					</h3>
-					<p>
-						<Pendiente texto="descripción del paso">{p.texto}</Pendiente>
+					<p data-ed-doc="comun" data-ed-campo={`/proceso/${i}/texto`}>
+						{pasos[i].texto || <Pendiente texto="descripción del paso">{p.texto}</Pendiente>}
 					</p>
 				</li>
 			))

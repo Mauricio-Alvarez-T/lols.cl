@@ -133,11 +133,17 @@ export interface Servicio {
 	resumen: string | null;
 }
 
-// Servicios vigentes (don Luis, 08-10-2026): salen Mantención, Voz y datos y Muebles.
+// Servicios vigentes (don Luis, 08-10-2026): salen Mantención, Voz y datos y Muebles. El problema y el resumen se
+// editan desde la Bóveda (src/content/sitio/servicios.json); vacío = pendiente (el sitio muestra el ejemplo marcado).
+const docServicios = cargar('servicios');
+const textosServicio = (slug: keyof typeof docServicios) => ({
+	problema: docServicios[slug].problema || null,
+	resumen: docServicios[slug].resumen || null,
+});
 export const servicios: Servicio[] = [
-	{ slug: 'construccion', nombre: 'Construcción', icono: 'construccion', problema: null, resumen: null },
-	{ slug: 'montaje-industrial', nombre: 'Montaje industrial', icono: 'montaje', problema: null, resumen: null },
-	{ slug: 'electricidad', nombre: 'Electricidad', icono: 'electricidad', problema: null, resumen: null },
+	{ slug: 'construccion', nombre: 'Construcción', icono: 'construccion', ...textosServicio('construccion') },
+	{ slug: 'montaje-industrial', nombre: 'Montaje industrial', icono: 'montaje', ...textosServicio('montaje-industrial') },
+	{ slug: 'electricidad', nombre: 'Electricidad', icono: 'electricidad', ...textosServicio('electricidad') },
 ];
 
 export const servicioPorSlug = (slug: string) => servicios.find((s) => s.slug === slug)!;

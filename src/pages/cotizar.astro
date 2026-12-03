@@ -10,13 +10,15 @@ import { empresa, telefonoHref, whatsappHref } from '../data/empresa';
 import Proceso from '../components/Proceso.astro';
 import ObraPortada from '../components/ObraPortada.astro';
 import { bandas } from '../data/referencia';
+import { cargar } from '../data/sitio';
+const pagina = cargar('paginas').cotizar;
 ---
 
 <Base title="Cotizar" description="Solicite una cotización a LOLS Ingeniería en tres pasos.">
 	<ObraPortada imagen={bandas.contacto} baja>
 		<p class="etiqueta">Cotizar</p>
-		<h1 class="display largo">Hablemos de su proyecto</h1>
-		<p class="bajada">Cuéntenos qué necesita en tres pasos: después de recibir su solicitud, nos ponemos en contacto con usted. Si prefiere, escríbanos por WhatsApp.</p>
+		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/cotizar/titulo">{pagina.titulo}</h1>
+		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/cotizar/bajada">{pagina.bajada}</p>
 		<p class="canales">
 			<a class="boton" href={whatsappHref()} target="_blank" rel="noopener">Escribir por WhatsApp</a>
 			{!empresa.telefono.soloWhatsapp && <a class="boton secundario" href={telefonoHref(empresa.telefono.valor)}>Llamar</a>}

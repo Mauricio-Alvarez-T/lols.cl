@@ -4,10 +4,16 @@
 import { documentos, type ClaveDocumento } from '../esquemas/sitio';
 import empresaJson from '../content/sitio/empresa.json';
 import inicioJson from '../content/sitio/inicio.json';
+import serviciosJson from '../content/sitio/servicios.json';
+import comunJson from '../content/sitio/comun.json';
+import paginasJson from '../content/sitio/paginas.json';
 
 const crudos: Record<ClaveDocumento, unknown> = {
 	empresa: empresaJson,
 	inicio: inicioJson,
+	servicios: serviciosJson,
+	comun: comunJson,
+	paginas: paginasJson,
 };
 
 /** Parte una línea en lo de antes, lo resaltado y lo de después (sin resalte si no aparece tal cual). */

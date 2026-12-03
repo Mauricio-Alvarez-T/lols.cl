@@ -33,8 +33,8 @@ import ObraPortada from '../../components/ObraPortada.astro';
 	<ObraPortada imagen={bandasServicio[s.slug]} baja>
 		<p class="etiqueta"><a href="/servicios/">Servicios</a></p>
 		<div class="nombre"><Icono nombre={s.icono} /><span>{s.nombre}</span></div>
-		<h1 class="display largo">{s.problema ?? <Pendiente texto="el problema del cliente que este servicio resuelve, como titular">{ej.problema}</Pendiente>}</h1>
-		<p class="bajada">{s.resumen ?? <Pendiente texto="cómo lo resuelve LOLS, en dos líneas">{ej.resumen}</Pendiente>}</p>
+		<h1 class="display largo" data-ed-doc="servicios" data-ed-campo={`/${s.slug}/problema`}>{s.problema ?? <Pendiente texto="el problema del cliente que este servicio resuelve, como titular">{ej.problema}</Pendiente>}</h1>
+		<p class="bajada" data-ed-doc="servicios" data-ed-campo={`/${s.slug}/resumen`}>{s.resumen ?? <Pendiente texto="cómo lo resuelve LOLS, en dos líneas">{ej.resumen}</Pendiente>}</p>
 	</ObraPortada>
 
 	<section class="seccion contenedor">

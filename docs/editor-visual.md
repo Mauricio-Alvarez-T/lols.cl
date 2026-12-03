@@ -214,7 +214,7 @@ Marcas (siempre emitidas, como las de obras):
 
 | Atributo | Valor |
 |---|---|
-| `data-ed-doc` | clave del documento (`empresa`, `inicio`) |
+| `data-ed-doc` | clave del documento (`empresa`, `inicio`, `servicios`, `comun`, `paginas`) |
 | `data-ed-campo` | puntero JSON del campo; el `textContent` del elemento es **exactamente** el valor |
 | `data-ed-derivado` | el elemento muestra el campo **transformado** (sin el punto final, en minúscula, un número): se cambia en el panel |
 
@@ -228,6 +228,14 @@ los ids internos salen de `id` o de `clave`, nunca del texto.
 |---|---|---|
 | `empresa` | `razonSocial`, `rut`, `fundacion`, `direccion`, `telefono`, `soloWhatsapp`, `correo` (solo administrar); `lema`, `directrices`, `horario`, `mutual` | pie (todas las páginas), Contacto, portada (lema), Empresa (directrices), Trabaja con nosotros (correo) |
 | `inicio` | `ubicacion`; `manifiesto` (3 líneas: `texto` + `resalte`, la parte en verde; derivado); `cifras` (3: `valor` derivado, `prefijo`/`sufijo` «+» o nada, `etiqueta`); `titulos` (`enObra`, `confianza`, `proximos`, `servicios`) | portada |
+| `servicios` | por slug (`construccion`, `montaje-industrial`, `electricidad`): `problema`, `resumen` | ficha del servicio (portada y Servicios) y su página |
+| `comun` | `contacto` (título de la franja de contacto cuando la página no trae uno propio); `proceso` (4 pasos: `titulo`, `texto`) | franja de contacto; «Qué pasa después» en Cotizar |
+| `paginas` | `proyectos`, `servicios` (`titulo`, `bajada`); `contacto` (`titulo`); `cotizar` (`titulo`, `bajada`); `trabaja` (`titulo`, `bajada`, `motivos` ×2); `error404` (`titulo`, `bajada`) | encabezado de cada página |
+
+**Vacío = pendiente** (bloque 2): los textos que todavía no están decididos van como `""` (esquema sin `minLength`). El
+sitio muestra el ejemplo de `src/data/ejemplos.ts` con su marcador `[PENDIENTE]`, y el build de lols.cl sigue fallando
+hasta completarlos, ahora desde la Bóveda. Los servicios del documento tienen que ser los de `src/data/empresa.ts`
+(`verificar-contenido.mjs` lo revisa).
 
 ### Etapa B: textos del sitio (sigue siendo la versión 1; solo se agregan cosas)
 

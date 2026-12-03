@@ -7,13 +7,16 @@ import EjesPlano from './EjesPlano.astro';
 interface Props {
 	titulo?: string;
 }
-const { titulo = 'Hablemos de su proyecto' } = Astro.props;
+import { cargar } from '../data/sitio';
+// Sin `titulo`, el de siempre (src/content/sitio/comun.json, editable desde la Bóveda); con uno propio, el de la página.
+const comun = cargar('comun');
+const { titulo } = Astro.props;
 ---
 
 <section class="seccion oscura plano contacto">
 	<EjesPlano filas={3} />
 	<div class="contenedor fila">
-		<h2>{titulo}</h2>
+		{titulo ? <h2>{titulo}</h2> : <h2 data-ed-doc="comun" data-ed-campo="/contacto">{comun.contacto}</h2>}
 		<a href="/cotizar/" class="boton">Solicitar cotización</a>
 	</div>
 </section>

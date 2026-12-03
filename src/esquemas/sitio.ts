@@ -99,10 +99,86 @@ export const esquemaInicio = z
 
 export type Inicio = z.infer<typeof esquemaInicio>;
 
+// ─── Bloque 2: servicios, textos comunes y páginas ───
+// Un texto que todavía no está decidido queda VACÍO (''): el sitio muestra el ejemplo de src/data/ejemplos.ts con el
+// marcador [PENDIENTE] y el build de lols.cl falla hasta completarlo (igual que antes, pero ahora se completa desde la
+// Bóveda). Sin `minLength`: en la Bóveda, vacío no es «falta», es «pendiente».
+const LINEA_O_VACIO = /^(?:|\S(?:[^\n\r]*\S)?)$/;
+const AYUDA_PENDIENTE = 'Vacío: el sitio muestra un ejemplo marcado [PENDIENTE] y no puede salir a lols.cl.';
+const pendiente = (max: number, titulo: string, ayuda?: string) =>
+	z
+		.string()
+		.max(max)
+		.regex(LINEA_O_VACIO)
+		.meta({ title: titulo, description: ayuda ? `${ayuda} ${AYUDA_PENDIENTE}` : AYUDA_PENDIENTE, 'x-formato': 'linea' });
+
+// Los tres servicios vigentes (don Luis, 08-10-2026), por su slug: el mismo de src/data/empresa.ts y del formulario PHP
+// (scripts/verificar-contenido.mjs revisa que calcen). El nombre y el ícono quedan en el código.
+const servicio = (nombre: string) =>
+	z
+		.strictObject({
+			problema: pendiente(120, `Titular de ${nombre}`, 'El problema del cliente que este servicio resuelve.'),
+			resumen: pendiente(220, `Resumen de ${nombre}`, 'Cómo lo resuelve LOLS, en dos líneas.'),
+		})
+		.meta({ title: nombre });
+
+export const esquemaServicios = z
+	.strictObject({
+		construccion: servicio('Construcción'),
+		'montaje-industrial': servicio('Montaje industrial'),
+		electricidad: servicio('Electricidad'),
+	})
+	.meta({ title: 'Servicios' });
+
+const paso = (n: number) =>
+	z
+		.strictObject({ titulo: pendiente(60, `Paso ${n}`), texto: pendiente(200, `Detalle del paso ${n}`) })
+		.meta({ title: `Paso ${n} de «Cómo trabajamos»` });
+
+export const esquemaComun = z
+	.strictObject({
+		contacto: texto(60, 'Título de la franja de contacto', 'Va al final de casi todas las páginas, junto a «Solicitar cotización».'),
+		proceso: z.tuple([paso(1), paso(2), paso(3), paso(4)]).meta({ title: 'Cómo trabajamos (Cotizar)' }),
+	})
+	.meta({ title: 'Textos comunes' });
+
+const motivo = (n: number) =>
+	z
+		.strictObject({ titulo: pendiente(60, `Beneficio ${n}`), texto: pendiente(200, `Detalle del beneficio ${n}`) })
+		.meta({ title: `Beneficio ${n} (Trabaja con nosotros)` });
+
+export const esquemaPaginas = z
+	.strictObject({
+		proyectos: z
+			.strictObject({ titulo: texto(80, 'Título de Proyectos'), bajada: pendiente(200, 'Bajada de Proyectos', 'Una frase sobre el portafolio.') })
+			.meta({ title: 'Página Proyectos' }),
+		servicios: z
+			.strictObject({ titulo: texto(80, 'Título de Servicios'), bajada: pendiente(200, 'Bajada de Servicios', 'Una frase que presente los servicios.') })
+			.meta({ title: 'Página Servicios' }),
+		contacto: z.strictObject({ titulo: texto(80, 'Título de Contacto') }).meta({ title: 'Página Contacto' }),
+		cotizar: z
+			.strictObject({ titulo: texto(80, 'Título de Cotizar'), bajada: texto(300, 'Bajada de Cotizar') })
+			.meta({ title: 'Página Cotizar' }),
+		trabaja: z
+			.strictObject({
+				titulo: texto(80, 'Título de Trabaja con nosotros', 'Con un punto verde al final (no lo escribas).'),
+				bajada: pendiente(200, 'Bajada de Trabaja con nosotros', 'Una frase para postulantes.'),
+				motivos: z.tuple([motivo(1), motivo(2)]).meta({ title: 'Lo que ofrecemos' }),
+			})
+			.meta({ title: 'Página Trabaja con nosotros' }),
+		error404: z
+			.strictObject({ titulo: texto(80, 'Título de la página de error'), bajada: texto(160, 'Bajada de la página de error') })
+			.meta({ title: 'Página de error (404)' }),
+	})
+	.meta({ title: 'Páginas' });
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
 	inicio: esquemaInicio,
+	servicios: esquemaServicios,
+	comun: esquemaComun,
+	paginas: esquemaPaginas,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

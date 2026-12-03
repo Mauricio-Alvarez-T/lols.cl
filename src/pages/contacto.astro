@@ -10,6 +10,7 @@ import Contacto from '../components/Contacto.astro';
 import ObraPortada from '../components/ObraPortada.astro';
 import { empresa, telefonoHref, whatsappHref } from '../data/empresa';
 import { bandas } from '../data/referencia';
+import { cargar } from '../data/sitio';
 
 const horario = empresa.horario.charAt(0).toLowerCase() + empresa.horario.slice(1);
 // Número solo WhatsApp (Marcos, 19-11-2026): sin «Llamar» y una sola fila «WhatsApp» con el número.
@@ -28,7 +29,7 @@ const soloWa = empresa.telefono.soloWhatsapp;
 	</script>
 	<ObraPortada imagen={bandas.oficina} baja>
 		<p class="etiqueta">Contacto</p>
-		<h1 class="display largo">Estamos en Santiago</h1>
+		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/contacto/titulo">{cargar('paginas').contacto.titulo}</h1>
 		<p class="bajada">Oficina en <span data-ed-doc="empresa" data-ed-campo="/direccion">{empresa.direccion.valor}</span>. Atendemos de <span data-ed-doc="empresa" data-ed-derivado="/horario">{horario}</span>.</p>
 		<p class="canales">
 			{empresa.whatsapp && <a class="boton" href={whatsappHref()} target="_blank" rel="noopener">Escribir por WhatsApp</a>}

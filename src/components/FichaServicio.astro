@@ -30,10 +30,10 @@ const fotos = proyectos
 			<Pictograma nombre={s.icono} />
 			{s.nombre}
 		</p>
-		<Titulo class="titulo-ficha" tabindex="-1">
+		<Titulo class="titulo-ficha" tabindex="-1" data-ed-doc="servicios" data-ed-campo={`/${s.slug}/problema`}>
 			{s.problema ?? <Pendiente texto="el problema del cliente que este servicio resuelve, como titular">{ej.problema}</Pendiente>}
 		</Titulo>
-		<p class="resumen">{s.resumen ?? <Pendiente texto="cómo lo resuelve LOLS, en dos líneas">{ej.resumen}</Pendiente>}</p>
+		<p class="resumen" data-ed-doc="servicios" data-ed-campo={`/${s.slug}/resumen`}>{s.resumen ?? <Pendiente texto="cómo lo resuelve LOLS, en dos líneas">{ej.resumen}</Pendiente>}</p>
 	</header>
 
 	<div>

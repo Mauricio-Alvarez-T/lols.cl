@@ -57,6 +57,13 @@ for (const clave of claves) {
 	if (texto !== canonico(datos)) errores.push(`${ruta}: no está en forma canónica (JSON.stringify(x, null, 2) + salto de línea, LF)`);
 }
 
+// Los servicios del documento son los de src/data/empresa.ts (y del formulario PHP), en el mismo orden.
+const slugsCodigo = [...readFileSync('src/data/empresa.ts', 'utf8').matchAll(/\{ slug: '([a-z0-9-]+)', nombre:/g)].map((m) => m[1]);
+const slugsDoc = Object.keys(z.toJSONSchema(documentos.servicios).properties ?? {});
+if (JSON.stringify(slugsCodigo) !== JSON.stringify(slugsDoc)) {
+	errores.push(`servicios: el esquema trae ${slugsDoc.join(', ')} y src/data/empresa.ts ${slugsCodigo.join(', ')}`);
+}
+
 if (process.argv.includes('--escribir')) {
 	writeFileSync(SCHEMA, canonico(generado));
 	console.log(`verificar-contenido: ${SCHEMA} regenerado`);
