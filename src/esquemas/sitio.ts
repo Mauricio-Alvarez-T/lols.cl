@@ -260,6 +260,68 @@ export const esquemaCargos = z
 	})
 	.meta({ title: 'Cargos (Trabaja con nosotros)' });
 
+// ─── Bloque 3a: fotos y banners ───
+// Cada foto es un «medio»: la Bóveda la recibe, la limpia (sin datos de la cámara), pide las dos llaves de las portadas
+// de obras («no se reconoce a nadie» + aprobación de quien publica) y la publica como
+// public/sitio/fotos/<archivo>-<800|1600>.webp. Aquí solo queda a qué archivo apunta cada lugar: la Bóveda escribe
+// este documento sola (nadie escribe `archivo` a mano). `archivo` vacío = todavía no hay foto real: el sitio muestra
+// la imagen referencial marcada (src/data/referencia.ts). `x-ancho-min` es el ancho mínimo que la Bóveda exige al subir.
+const ARCHIVO_MEDIO = /^$|^[a-z0-9]+(?:-[a-z0-9]+)*\.[0-9a-f]{8}$/;
+const medio = (titulo: string, anchoMin: 800 | 1600, ayuda: string) =>
+	z
+		.strictObject({
+			archivo: z.string().regex(ARCHIVO_MEDIO).meta({ title: 'Archivo publicado' }),
+			alt: z.string().max(200).meta({ title: 'Qué se ve en la foto' }),
+			ancho: z.int().min(0).max(4000).meta({ title: 'Ancho (px)' }),
+			alto: z.int().min(0).max(4000).meta({ title: 'Alto (px)' }),
+		})
+		.meta({ title: titulo, description: ayuda, 'x-formato': 'medio', 'x-ancho-min': anchoMin });
+const banner = (pagina: string) => medio(`Banner de ${pagina}`, 1600, `La foto ancha de arriba de ${pagina}. Al menos 1600 px de ancho.`);
+const fotoServicio = (nombre: string) =>
+	medio(nombre, 1600, 'Va en el mosaico de servicios (Inicio y Servicios) y arriba de la página del servicio. Al menos 1600 px de ancho.');
+const fotoEquipo = (nombre: string, donde: string) => medio(nombre, 800, `${donde} Al menos 800 px de ancho.`);
+
+export const esquemaFotos = z
+	.strictObject({
+		banners: z
+			.strictObject({
+				servicios: banner('la página Servicios'),
+				proyectos: banner('la página Proyectos'),
+				cotizar: banner('la página Cotizar'),
+				contacto: banner('la página Contacto'),
+				privacidad: banner('la página Privacidad'),
+				error: banner('la página «no encontrada» (error 404)'),
+			})
+			.meta({ title: 'Banners de las páginas' }),
+		servicios: z
+			.strictObject({
+				construccion: fotoServicio('Construcción'),
+				'montaje-industrial': fotoServicio('Montaje industrial'),
+				electricidad: fotoServicio('Electricidad'),
+			})
+			.meta({ title: 'Fotos de los servicios' }),
+		equipamiento: z
+			.strictObject({
+				alzaprimas: fotoEquipo('Alzaprimas y vigas', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+				moldajes: fotoEquipo('Moldajes', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+				andamios: fotoEquipo('Andamios', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+				maquinaria: fotoEquipo('Maquinaria', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+				vehiculos: fotoEquipo('Vehículos', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+				seguridad: fotoEquipo('Seguridad', 'Foto de la categoría en el mosaico de Equipamiento (página Empresa).'),
+			})
+			.meta({ title: 'Fotos del equipamiento' }),
+		andamios: z
+			.strictObject({
+				multidireccional: fotoEquipo('Andamio tipo 1', 'Foto del primer tipo de andamio, en el detalle de Andamios.'),
+				saliente: fotoEquipo('Andamio tipo 2', 'Foto del segundo tipo de andamio, en el detalle de Andamios.'),
+				movil: fotoEquipo('Andamio tipo 3', 'Foto del tercer tipo de andamio, en el detalle de Andamios.'),
+			})
+			.meta({ title: 'Fotos de los tipos de andamio' }),
+	})
+	.meta({ title: 'Fotos y banners' });
+
+export type Medio = z.infer<ReturnType<typeof medio>>;
+
 /** Todos los documentos editables, por clave (= nombre del archivo en src/content/sitio/). */
 export const documentos = {
 	empresa: esquemaEmpresa,
@@ -269,6 +331,7 @@ export const documentos = {
 	paginas: esquemaPaginas,
 	equipamiento: esquemaEquipamiento,
 	cargos: esquemaCargos,
+	fotos: esquemaFotos,
 } as const;
 
 export type ClaveDocumento = keyof typeof documentos;

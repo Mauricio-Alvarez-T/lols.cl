@@ -8,7 +8,7 @@
 //   node scripts/verificar-contenido.mjs --escribir   (regenera sitio.schema.json después de cambiar el esquema)
 //
 // Node 24 carga el .ts directamente (quita los tipos); no hace falta compilar.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { documentos } from '../src/esquemas/sitio.ts';
 
@@ -62,6 +62,31 @@ const slugsCodigo = [...readFileSync('src/data/empresa.ts', 'utf8').matchAll(/\{
 const slugsDoc = Object.keys(z.toJSONSchema(documentos.servicios).properties ?? {});
 if (JSON.stringify(slugsCodigo) !== JSON.stringify(slugsDoc)) {
 	errores.push(`servicios: el esquema trae ${slugsDoc.join(', ')} y src/data/empresa.ts ${slugsCodigo.join(', ')}`);
+}
+
+// Fotos (bloque 3a): cada medio con `archivo` tiene sus dos WebP en public/sitio/<documento>/ (los publica la Bóveda en
+// el mismo commit que el JSON). Un archivo que falta haría una imagen rota: falla aquí, antes de compilar.
+const mediosDe = (x, ruta = '') =>
+	x && typeof x === 'object'
+		? typeof x.archivo === 'string' && 'alt' in x
+			? [[ruta, x]]
+			: Object.entries(x).flatMap(([k, v]) => mediosDe(v, `${ruta}/${k}`))
+		: [];
+for (const clave of claves) {
+	let datos;
+	try {
+		datos = JSON.parse(readFileSync(`${DIR}/${clave}.json`, 'utf8'));
+	} catch {
+		continue;
+	}
+	for (const [ruta, m] of mediosDe(datos)) {
+		if (!m.archivo) continue;
+		for (const ancho of [800, 1600]) {
+			const f = `public/sitio/${clave}/${m.archivo}-${ancho}.webp`;
+			if (!existsSync(f)) errores.push(`${DIR}/${clave}.json ${ruta}: falta ${f}`);
+		}
+		if (!m.alt.trim() || m.ancho < 1 || m.alto < 1) errores.push(`${DIR}/${clave}.json ${ruta}: foto sin descripción o sin medidas`);
+	}
 }
 
 if (process.argv.includes('--escribir')) {

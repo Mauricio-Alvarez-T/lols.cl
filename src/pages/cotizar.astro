@@ -9,13 +9,14 @@ import FormularioContacto from '../components/FormularioContacto.astro';
 import { empresa, telefonoHref, whatsappHref } from '../data/empresa';
 import Proceso from '../components/Proceso.astro';
 import ObraPortada from '../components/ObraPortada.astro';
+import { fotos } from '../data/fotos';
 import { bandas } from '../data/referencia';
 import { cargar } from '../data/sitio';
 const pagina = cargar('paginas').cotizar;
 ---
 
 <Base title="Cotizar" description="Solicite una cotización a LOLS Ingeniería en tres pasos.">
-	<ObraPortada imagen={bandas.contacto} baja>
+	<ObraPortada imagen={bandas.contacto} medio={fotos.banners.cotizar} marca="/banners/cotizar" baja>
 		<p class="etiqueta">Cotizar</p>
 		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/cotizar/titulo">{pagina.titulo}</h1>
 		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/cotizar/bajada">{pagina.bajada}</p>

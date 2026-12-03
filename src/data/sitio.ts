@@ -9,6 +9,7 @@ import comunJson from '../content/sitio/comun.json';
 import paginasJson from '../content/sitio/paginas.json';
 import equipamientoJson from '../content/sitio/equipamiento.json';
 import cargosJson from '../content/sitio/cargos.json';
+import fotosJson from '../content/sitio/fotos.json';
 
 const crudos: Record<ClaveDocumento, unknown> = {
 	empresa: empresaJson,
@@ -18,6 +19,7 @@ const crudos: Record<ClaveDocumento, unknown> = {
 	paginas: paginasJson,
 	equipamiento: equipamientoJson,
 	cargos: cargosJson,
+	fotos: fotosJson,
 };
 
 /** Parte una línea en lo de antes, lo resaltado y lo de después (sin resalte si no aparece tal cual). */

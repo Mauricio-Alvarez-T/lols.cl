@@ -674,3 +674,70 @@ describe('textos del sitio (etapa B)', async () => {
 		expect(partirResalte('Desde 1995.', '2000')).toEqual({ antes: 'Desde 1995.', resalte: '', despues: '' });
 	});
 });
+
+describe('fotos del sitio (bloque 3a)', async () => {
+	const { marcasDe } = await import('../src/scripts/editor/textos');
+	const { fotoEnMarco } = await import('../src/scripts/editor/aplicar');
+	const { imagenDe } = await import('../src/data/fotos');
+	const fotosJson = JSON.parse(readFileSync('src/content/sitio/fotos.json', 'utf8'));
+	const DONDE: Record<string, string[]> = {
+		'/banners/servicios': ['servicios/index.html'],
+		'/banners/proyectos': ['proyectos/index.html'],
+		'/banners/cotizar': ['cotizar/index.html'],
+		'/banners/contacto': ['contacto/index.html'],
+		'/banners/privacidad': ['privacidad/index.html'],
+		'/banners/error': ['404.html'],
+		'/servicios/construccion': ['servicios/index.html', 'servicios/construccion/index.html'],
+		'/servicios/montaje-industrial': ['servicios/index.html', 'servicios/montaje-industrial/index.html'],
+		'/servicios/electricidad': ['servicios/index.html', 'servicios/electricidad/index.html'],
+		...Object.fromEntries(Object.keys(fotosJson.equipamiento).map((k) => [`/equipamiento/${k}`, ['empresa/index.html']])),
+		...Object.fromEntries(Object.keys(fotosJson.andamios).map((k) => [`/andamios/${k}`, ['empresa/index.html']])),
+	};
+
+	it('cada lugar de fotos.json tiene su marca (con una imagen adentro) en las páginas donde sale', () => {
+		const lugares = Object.entries(fotosJson).flatMap(([g, v]) => Object.keys(v as object).map((k) => `/${g}/${k}`));
+		expect(lugares.sort()).toEqual(Object.keys(DONDE).sort());
+		for (const [campo, paginas] of Object.entries(DONDE)) {
+			for (const p of paginas) {
+				const marcas = marcasDe(leer(p), 'fotos', campo, 'data-ed-derivado');
+				expect(marcas.length, `${campo} en ${p}`).toBeGreaterThan(0);
+				for (const m of marcas) expect(m.querySelector('img'), `${campo} en ${p}`).not.toBeNull();
+			}
+		}
+	});
+
+	it('mensaje `medio`: documento, puntero y bytes', () => {
+		const bytes = new ArrayBuffer(8);
+		expect(leerEntrante(sobre({ tipo: 'medio', doc: 'fotos', campo: '/banners/proyectos', bytes }))).toEqual({ tipo: 'medio', doc: 'fotos', campo: '/banners/proyectos', bytes });
+		expect(leerEntrante(sobre({ tipo: 'medio', doc: 'Fotos', campo: '/banners/proyectos', bytes }))).toBeNull();
+		expect(leerEntrante(sobre({ tipo: 'medio', doc: 'fotos', campo: '../x', bytes }))).toBeNull();
+		expect(leerEntrante(sobre({ tipo: 'medio', doc: 'fotos', campo: '/banners/proyectos', bytes: 'x' }))).toBeNull();
+	});
+
+	it('la vista previa cambia la imagen del marco y oculta la etiqueta «Imagen referencial»', () => {
+		const doc = leer('proyectos/index.html');
+		const [marco] = marcasDe(doc, 'fotos', '/banners/proyectos', 'data-ed-derivado');
+		expect(marco.querySelector('.etiqueta-ref')).not.toBeNull();
+		fotoEnMarco(marco, 'blob:https://nuevo.lols.cl/abc');
+		const img = marco.querySelector('img')!;
+		expect(img.getAttribute('src')).toBe('blob:https://nuevo.lols.cl/abc');
+		expect(img.hasAttribute('srcset')).toBe(false);
+		expect((marco.querySelector('.etiqueta-ref') as HTMLElement).hidden).toBe(true);
+	});
+
+	it('imagenDe: los anchos del srcset son los reales (una foto de 800 a 1600 px no se agranda)', () => {
+		expect(imagenDe({ archivo: 'banners-proyectos.0123abcd', alt: 'x', ancho: 1600, alto: 900 })).toMatchObject({
+			src: '/sitio/fotos/banners-proyectos.0123abcd-1600.webp',
+			srcset: '/sitio/fotos/banners-proyectos.0123abcd-800.webp 800w, /sitio/fotos/banners-proyectos.0123abcd-1600.webp 1600w',
+			width: 1600,
+			height: 900,
+		});
+		expect(imagenDe({ archivo: 'equipamiento-moldajes.0123abcd', alt: 'x', ancho: 1200, alto: 800 }).srcset).toBe(
+			'/sitio/fotos/equipamiento-moldajes.0123abcd-800.webp 800w, /sitio/fotos/equipamiento-moldajes.0123abcd-1600.webp 1200w',
+		);
+		expect(imagenDe({ archivo: 'andamios-movil.0123abcd', alt: 'x', ancho: 800, alto: 600 })).toMatchObject({
+			src: '/sitio/fotos/andamios-movil.0123abcd-800.webp',
+			srcset: '/sitio/fotos/andamios-movil.0123abcd-800.webp 800w',
+		});
+	});
+});

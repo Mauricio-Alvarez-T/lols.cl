@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import ObraPortada from '../components/ObraPortada.astro';
+import { fotos } from '../data/fotos';
 import { bandas } from '../data/referencia';
 import { cargar } from '../data/sitio';
 const pagina = cargar('paginas').error404;
 ---
 
 <Base title="Página no encontrada">
-	<ObraPortada imagen={bandas.error} baja>
+	<ObraPortada imagen={bandas.error} medio={fotos.banners.error} marca="/banners/error" baja>
 		<p class="etiqueta">Error 404</p>
 		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/error404/titulo">{pagina.titulo}</h1>
 		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/error404/bajada">{pagina.bajada}</p>

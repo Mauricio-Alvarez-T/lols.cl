@@ -10,6 +10,7 @@ import Contacto from '../../components/Contacto.astro';
 import { servicios, type Servicio } from '../../data/empresa';
 import { proyectos } from '../../data/proyectos';
 import Referencial from '../../components/Referencial.astro';
+import { fotos } from '../../data/fotos';
 import { bandasServicio, obras2018 } from '../../data/referencia';
 import { ejemplosServicio } from '../../data/ejemplos';
 
@@ -30,7 +31,7 @@ import ObraPortada from '../../components/ObraPortada.astro';
 ---
 
 <Base title={s.nombre}>
-	<ObraPortada imagen={bandasServicio[s.slug]} baja>
+	<ObraPortada imagen={bandasServicio[s.slug]} medio={fotos.servicios[s.slug as keyof typeof fotos.servicios]} marca={`/servicios/${s.slug}`} baja>
 		<p class="etiqueta"><a href="/servicios/">Servicios</a></p>
 		<div class="nombre"><Icono nombre={s.icono} /><span>{s.nombre}</span></div>
 		<h1 class="display largo" data-ed-doc="servicios" data-ed-campo={`/${s.slug}/problema`}>{s.problema ?? <Pendiente texto="el problema del cliente que este servicio resuelve, como titular">{ej.problema}</Pendiente>}</h1>

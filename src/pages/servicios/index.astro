@@ -8,13 +8,14 @@ import Contacto from '../../components/Contacto.astro';
 import MosaicoServicios from '../../components/MosaicoServicios.astro';
 import { servicios } from '../../data/empresa';
 import ObraPortada from '../../components/ObraPortada.astro';
+import { fotos } from '../../data/fotos';
 import { bandas } from '../../data/referencia';
 import { cargar } from '../../data/sitio';
 const pagina = cargar('paginas').servicios;
 ---
 
 <Base title="Servicios" description={`Servicios de LOLS Ingeniería: ${servicios.map((s) => s.nombre).join(', ')}.`}>
-	<ObraPortada imagen={bandas.empresa} baja>
+	<ObraPortada imagen={bandas.empresa} medio={fotos.banners.servicios} marca="/banners/servicios" baja>
 		<p class="etiqueta">Servicios</p>
 		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/servicios/titulo">{pagina.titulo}</h1>
 		<p class="bajada" data-ed-doc="paginas" data-ed-campo="/servicios/bajada">{pagina.bajada || <Pendiente texto="una frase que presente los servicios">Un solo responsable para su proyecto, sin coordinar a varios contratistas.</Pendiente>}</p>

@@ -11,6 +11,8 @@
 // lleva al menos una imagen, nunca solo texto (pedido del usuario, 30-sep).
 import VideoFondo from './VideoFondo.astro';
 import Referencial from './Referencial.astro';
+import Foto from './Foto.astro';
+import { DOC_FOTOS, type Medio } from '../data/fotos';
 import type { ImagenReferencial, VideoReferencial } from '../data/referencia';
 
 interface Props {
@@ -18,8 +20,12 @@ interface Props {
 	imagen?: ImagenReferencial | { src: string; alt: string };
 	baja?: boolean; // páginas interiores: menos alto, para que el contenido asome antes
 	centrado?: boolean; // título, bajada y botones al medio
+	/** la foto real que se sube desde la Bóveda (src/content/sitio/fotos.json); vacía = `imagen` referencial */
+	medio?: Medio;
+	/** su lugar en fotos.json (puntero JSON), para el editor visual */
+	marca?: string;
 }
-const { video, imagen, baja = false, centrado = false } = Astro.props;
+const { video, imagen, baja = false, centrado = false, medio, marca } = Astro.props;
 const conPie = Astro.slots.has('pie');
 const verticales = [25, 50, 75];
 const horizontales = [40];
@@ -29,8 +35,14 @@ const horizontales = [40];
 	{video && <VideoFondo video={video} clase="fondo-hero" eager />}
 	{
 		!video && imagen && (
-			<div class="fondo-hero marco">
-				{'origen' in imagen ? <Referencial imagen={imagen} carga="eager" sizes="100vw" /> : <img src={imagen.src} alt={imagen.alt} fetchpriority="high" />}
+			<div class="fondo-hero marco" data-ed-doc={marca ? DOC_FOTOS : undefined} data-ed-derivado={marca}>
+				{medio && 'origen' in imagen ? (
+					<Foto medio={medio} referencial={imagen} carga="eager" sizes="100vw" />
+				) : 'origen' in imagen ? (
+					<Referencial imagen={imagen} carga="eager" sizes="100vw" />
+				) : (
+					<img src={imagen.src} alt={imagen.alt} fetchpriority="high" />
+				)}
 			</div>
 		)
 	}

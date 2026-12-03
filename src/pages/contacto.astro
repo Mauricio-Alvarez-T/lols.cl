@@ -9,6 +9,7 @@ import Base from '../layouts/Base.astro';
 import Contacto from '../components/Contacto.astro';
 import ObraPortada from '../components/ObraPortada.astro';
 import { empresa, telefonoHref, whatsappHref } from '../data/empresa';
+import { fotos } from '../data/fotos';
 import { bandas } from '../data/referencia';
 import { cargar } from '../data/sitio';
 
@@ -27,7 +28,7 @@ const soloWa = empresa.telefono.soloWhatsapp;
 			location.replace('/cotizar/' + s + h);
 		})();
 	</script>
-	<ObraPortada imagen={bandas.oficina} baja>
+	<ObraPortada imagen={bandas.oficina} medio={fotos.banners.contacto} marca="/banners/contacto" baja>
 		<p class="etiqueta">Contacto</p>
 		<h1 class="display largo" data-ed-doc="paginas" data-ed-campo="/contacto/titulo">{cargar('paginas').contacto.titulo}</h1>
 		<p class="bajada">Oficina en <span data-ed-doc="empresa" data-ed-campo="/direccion">{empresa.direccion.valor}</span>. Atendemos de <span data-ed-doc="empresa" data-ed-derivado="/horario">{horario}</span>.</p>
